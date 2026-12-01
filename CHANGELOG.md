@@ -1,3 +1,10 @@
+## 0.7.0 — 2026-12-01
+
+- Drag the menu's left edge to set its width; double-click the edge, or choose a Menu Size, to go back.
+- Larger switches on touch screens, and text fields no longer make iPad zoom in.
+- Update cards stay open while you use them, and their title says which card it is.
+- Built on Core 3.19.0.
+
 ## 0.6.10 — 2026-11-30
 
 - Licensed under the MIT License.

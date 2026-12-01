@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Thread for Reddit
 // @namespace    expDARE.ExtraPotions.THREAD
-// @version      0.6.10
+// @version      0.7.0
 // @description  Your Reddit, refined. Reading, layout and local personal context for modern Reddit.
 // @author       expDARE
 // @license      MIT
@@ -24,6 +24,7 @@
 // @grant        GM_xmlhttpRequest
 // @connect      api.github.com
 // ==/UserScript==
+// Thread notes: ["Drag the menu's left edge to set its width; double-click the edge, or choose a Menu Size, to go back.","Larger switches on touch screens, and text fields no longer make iPad zoom in.","Update cards stay open while you use them, and their title says which card it is.","Built on Core 3.19.0."]
 
 // Copyright (c) 2026 expDARE
 // MIT License. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
@@ -53,6 +54,11 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 // Native exp-core foundation. Shared UI primitives are owned and maintained here.
+// The one "chosen" look: an on switch and a pressed button share this fill and border.
+const expChosenStyle = ({ panel = 'var(--theme-panel)', line = 'var(--theme-line)', accent = 'var(--theme-accent)' } = {}) => Object.freeze({
+  fill: `color-mix(in srgb,${panel} 72%,${accent} 28%)`,
+  border: `color-mix(in srgb,${line} 52%,${accent} 48%)`,
+});
 const CoreFoundation = (() => {
 const THEME_MODES = Object.freeze(['light', 'dark', 'system']);
 const normalizeThemeMode = value => THEME_MODES.includes(value) ? value : 'system';
@@ -237,13 +243,13 @@ function css() {
       .header-title-row { display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap; }
       [data-exp-part="title"] { margin:0; font-size:15px; font-weight:800; line-height:1.1; }
       [data-exp-part="version"] {
-        min-height:18px; padding:1px 6px; border:1px solid #4a3b61; border-radius:5px;
-        background:#1b1721; color:#c9a7ff; cursor:pointer; font:800 var(--exp-font-size-small,11px)/1 ui-sans-serif,system-ui,sans-serif;
+        min-height:18px; padding:1px 6px; border:1px solid color-mix(in srgb,var(--theme-line) 66%,var(--theme-accent) 34%); border-radius:5px;
+        background:color-mix(in srgb,var(--theme-panel) 88%,var(--theme-accent) 12%); color:var(--theme-accent2,var(--theme-accent)); cursor:pointer; font:800 var(--exp-font-size-small,11px)/1 ui-sans-serif,system-ui,sans-serif;
         white-space:nowrap;
       }
       [data-exp-part="version"]:hover,
       [data-exp-part="version"]:focus-visible {
-        border-color:#9147ff; background:#251d31; color:#fff; outline:none;
+        border-color:var(--theme-accent); background:color-mix(in srgb,var(--theme-panel) 80%,var(--theme-accent) 20%); color:var(--theme-text); outline:none;
       }
       [data-exp-part="subtitle"] {
         margin-top:2px; font-size:var(--exp-font-size-small,11px); line-height:1.2; color:#adadb8;
@@ -251,8 +257,8 @@ function css() {
       }
       [data-exp-part="close"] { font:18px/1 Arial,sans-serif; }
       [data-exp-part="close"]:hover,
-      [data-exp-part="close"]:focus-visible { border-color:#9147ff; color:#fff; background:#211b2b; outline:none; }
-      .header-divider { height:1px; width:100%; margin:5px 0; background:linear-gradient(90deg,transparent,#9147ff88 50%,transparent); }
+      [data-exp-part="close"]:focus-visible { border-color:var(--theme-accent); color:var(--theme-text); background:color-mix(in srgb,var(--theme-panel) 84%,var(--theme-accent) 16%); outline:none; }
+      .header-divider { height:1px; width:100%; margin:5px 0; background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--theme-accent) 53%,transparent) 50%,transparent); }
       .update-notice {
         position:fixed; display:block; width:100%; max-width:calc(100vw - 24px); margin:0; padding:10px;
         box-sizing:border-box;
@@ -269,7 +275,6 @@ function css() {
       .update-notice[hidden] { display:none; }
       .update-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-right:22px; }
       .update-heading { min-width:0; }
-      .update-kicker { margin-bottom:2px; color:var(--theme-accent2); font-size:var(--exp-font-size-small,11px); font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
       .update-title { font-size:var(--exp-font-size-body,13px); line-height:1.25; font-weight:850; color:var(--theme-text); }
       .update-version {
         flex:none; padding:2px 6px;
@@ -336,8 +341,8 @@ function css() {
       .toast[hidden] { display:none; }
       .fl-tool-panel { position:relative; margin-top:5px; border:1px solid #27272d; background:#19191e; border-radius:9px; overflow:visible; }
       .fl-tool-header { display:flex; justify-content:space-between; align-items:flex-start; height:auto; min-height:0; padding:7px 8px; cursor:pointer; border-radius:8px; }
-      .fl-tool-header:hover { background:#9147ff18; }
-      .fl-tool-header.last-opened { box-shadow:inset 3px 0 0 #b783ff; }
+      .fl-tool-header:hover { background:color-mix(in srgb,var(--theme-accent) 9%,transparent); }
+      .fl-tool-header.last-opened { box-shadow:inset 3px 0 0 var(--theme-accent2,var(--theme-accent)); }
       .fl-tool-title { min-width:0; flex:1; font-size:var(--exp-font-size-body,13px); font-weight:700; white-space:normal; overflow-wrap:anywhere; }
       .fl-tool-chevron { background:none; border:0; color:#adadb8; cursor:pointer; }
       .fl-tool-body { padding:0 10px 8px; }
@@ -377,16 +382,16 @@ function css() {
         box-shadow:none;
         transition:.15s transform,.15s background;
       }
-      .toggleSwitch[aria-checked="true"] {
-        border-color:color-mix(in srgb,var(--theme-line) 52%,var(--theme-accent) 48%);
-        background:color-mix(in srgb,var(--theme-panel) 72%,var(--theme-accent) 28%);
+      .toggleSwitch[aria-checked="true"],button[aria-pressed="true"] {
+        border-color:${expChosenStyle().border};
+        background:${expChosenStyle().fill};
       }
       .toggleSwitch[aria-checked="true"]::after {
         transform:translateX(14px);
         background:var(--theme-text);
       }
       .life-btn { width:100%; min-height:28px; margin-top:6px; font-size:var(--exp-font-size-body,13px); }
-      .life-btn.last-opened { box-shadow:inset 3px 0 0 #b783ff; }
+      .life-btn.last-opened { box-shadow:inset 3px 0 0 var(--theme-accent2,var(--theme-accent)); }
       .select-lite { min-width:0; max-width:72px; background:#111114; color:#efeff1; border:1px solid #34343b; border-radius:6px; padding:4px 6px; font-size:var(--exp-font-size-body,13px); }
       .auth-required {
         grid-column:1/-1;
@@ -435,6 +440,7 @@ function css() {
         .toggleSwitch::after { border-color:CanvasText; background:CanvasText; }
         .toggleSwitch[aria-checked="true"] { border-color:Highlight; background:Highlight; }
         .toggleSwitch[aria-checked="true"]::after { border-color:HighlightText; background:HighlightText; }
+        button[aria-pressed="true"] { forced-color-adjust:none; border-color:Highlight; background:Highlight; color:HighlightText; }
       }
       .exp-core-theme[data-ui-theme="warm"] [data-exp-part="dock"]:not([data-exp-menu-layout="lean"]) {
         border:1px solid color-mix(in srgb,var(--theme-line) 84%,var(--theme-accent) 16%) !important;
@@ -469,6 +475,14 @@ function css() {
       .exp-core-theme[data-ui-theme="contrast"] .toggleSwitch[aria-checked="true"]::after {
         background:#050505;
         border-color:#fff;
+      }
+      @media (pointer:coarse) {
+        .toggleSwitch { width:46px; height:28px; min-width:46px; max-width:46px; min-height:28px; max-height:28px; }
+        .queue-switches>.fl-switch>.toggleSwitch { flex-basis:46px; }
+        .toggleSwitch::after { top:3px; left:3px; width:20px; height:20px; }
+        .toggleSwitch[aria-checked="true"]::after { transform:translateX(18px); }
+        .exp-core-theme[data-ui-theme="contrast"] .toggleSwitch::after { top:1px; left:1px; width:22px; height:22px; }
+        .exp-core-theme[data-ui-theme="contrast"] .toggleSwitch[aria-checked="true"]::after { transform:translateX(18px); }
       }
       .campaign-manager-title { min-width:0; font-size:var(--exp-font-size-body,13px); font-weight:800; color:var(--theme-text); }
       .campaign-manager-summary { flex:0 0 auto; font-size:var(--exp-font-size-small,11px); font-weight:700; color:var(--theme-muted); }
@@ -606,6 +620,33 @@ const ExtraPotionsDiagnostics = (() => {
     .replace(/\b\d{3}-\d{7}-\d{7}\b/g, '[order-id]')
     .replace(/\b[A-Za-z0-9_-]{40,}\b/g, '[opaque-id]')
     .slice(0, 2000);
+  // Error messages quote the selectors, JSON and paths they failed on. For messages only (not every report string,
+  // and not stacks below their first line): quoted text goes unless it is one identifier such as a property name,
+  // page paths and runs of three or more digits go, and the message is capped at 200 characters.
+  const cleanErrorMessage = value => redact(value)
+    .replace(/(?<![\w])(["'`])((?:\\.|(?!\1)[^\\])*)\1(?![\w])/g, (match, quote, inner) => /^[A-Za-z_$][\w$]{0,40}$/.test(inner) ? match : quote + '…' + quote)
+    .replace(/(^|[\s(=:,[])\/(?!\/)[\w.~%@+-]+(?:\/[\w.~%@+-]*)*/g, '$1[path]')
+    .replace(/\d{3,}/g, '#')
+    .replace(/\s*\n\s*/g, ' ')
+    .slice(0, 200);
+  // A stack repeats the message before its frames ("Name: message" in V8). That known header is removed whole,
+  // then only lines that look like frames are kept (redacted) under the cleaned message, so the stack cannot carry
+  // what the message drops, even when message text resembles a frame.
+  const STACK_FRAME = /^\s*at\s|@.*:\d+:\d+\)?\s*$/;
+  const cleanErrorStack = (stack, message, name) => {
+    if (!stack) return '';
+    const label = String(name || 'Error'), text = String(message ?? '');
+    const raw = String(stack);
+    const first = raw.split('\n')[0];
+    // The exact header first: "Name: message", "message", or "Name" alone for an error without a message (V8).
+    const head = [`${label}: ${text}`, text, text ? '' : label].find(value => value && raw.startsWith(value + '\n'));
+    let frames = [];
+    if (head) frames = raw.slice(head.length + 1).split('\n').filter(line => STACK_FRAME.test(line));
+    // Frames only (Firefox, Safari): kept, unless the first line is a header in disguise ("Name: …@file:1:2").
+    else if (STACK_FRAME.test(first) && first !== label && !first.startsWith(label + ':')) frames = raw.split('\n').filter(line => STACK_FRAME.test(line));
+    // Any other header (a stack captured before the message changed) is not trusted: no frames.
+    return `${redact(label)}: ${cleanErrorMessage(text)}` + (frames.length ? '\n' + redact(frames.join('\n')) : '');
+  };
   const RESOURCE_INITIATOR_TYPES = new Set(['audio','beacon','css','embed','fetch','font','iframe','img','link','navigation','object','ping','script','track','video','xmlhttprequest','other']);
   const resourceInitiatorType = value => {
     const type = String(value || '').trim().toLowerCase();
@@ -621,7 +662,7 @@ const ExtraPotionsDiagnostics = (() => {
     if (seen.has(value)) return '[circular]';
     seen.add(value);
     try {
-      if (value instanceof Error) return { name: redact(value.name), message: redact(value.message), stack: redact(value.stack || '') };
+      if (value instanceof Error) return { name: redact(value.name), message: cleanErrorMessage(value.message), stack: cleanErrorStack(value.stack || '', value.message, value.name) };
       if (Array.isArray(value)) return value.slice(0, 100).map(item => clean(item, depth + 1, seen));
       const result = {};
       for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(value)).slice(0, 150)) {
@@ -674,7 +715,7 @@ const ExtraPotionsDiagnostics = (() => {
   }
   const onError = event => record('error', event.target === window ? 'runtime-error' : 'resource-error',
     event.target === window
-      ? [event.error || event.message, { line: event.lineno, column: event.colno }]
+      ? [event.error || cleanErrorMessage(event.message || ''), { line: event.lineno, column: event.colno }]
       : [resourceErrorDetails(event.target)]);
   const onRejection = event => record('error', 'unhandled-rejection', [event.reason]);
   addEventListener('error', onError, true);
@@ -884,7 +925,7 @@ const ExtraPotionsDiagnostics = (() => {
     bindControls({ show, copy, output, getReport, notify });
     actions.append(show, copy); wrapper.append(actions, output); return wrapper;
   }
-  return Object.freeze({ createReport, readabilityScan, registerProduct, compatibility, bindControls, createControls, reportSource, dispose });
+  return Object.freeze({ createReport, readabilityScan, registerProduct, compatibility, bindControls, createControls, reportSource, dispose, cleanErrorMessage, cleanErrorStack });
 })();
 
 /* Canonical ExtraPotions shared lifecycle runtime. */
@@ -915,7 +956,7 @@ function createProductLifecycle(shared) {
   }
 
   const safeError = (error, source = 'core') => {
-    const message = String(error && error.message || error || 'Unknown error').replace(/https?:\/\/\S+/g, '[url]').slice(0, 180);
+    const message = ExtraPotionsDiagnostics.cleanErrorMessage(String(error && error.message || error || 'Unknown error'));
     errors.push({ source, code: error && error.code || 'UNEXPECTED', message, at: Date.now() });
     if (errors.length > 12) errors.shift();
   };
@@ -1102,11 +1143,10 @@ function createProductLifecycle(shared) {
     if (typeof callback !== 'function') throw new TypeError('Navigation callback must be a function');
     if (typeof shared.observeNavigation === 'function') {
       let disposed = false;
-      const stop = shared.observeNavigation(event => callback({
-        href: event.href,
-        kind: event.kind,
-        epoch: event.epoch,
-      }), { owner: 'lifecycle' });
+      // A subscriber that throws is recorded in this lifecycle's diagnostics instead of only reaching the console.
+      const stop = shared.observeNavigation(event => {
+        try { callback({ href: event.href, kind: event.kind, epoch: event.epoch }); } catch (error) { safeError(error, 'core.navigation'); }
+      }, { owner: 'lifecycle' });
       const cleanup = () => {
         if (disposed) return;
         disposed = true;
@@ -1120,7 +1160,9 @@ function createProductLifecycle(shared) {
     const subscriber=({href})=>{if(href!==previous){previous=href;callback({href});}};
     if (!stopNavigationHooks) {
       const originals={},wrappers={};
-      const check=()=>{const href=location.href;for(const notify of [...navigationSubscribers])notify({href});};
+      // Each subscriber runs on its own: one that throws is recorded, the others still hear the change, and the
+      // page's own pushState/replaceState never sees the error.
+      const check=()=>{const href=location.href;for(const notify of [...navigationSubscribers]){try{notify({href});}catch(error){safeError(error,'core.navigation');}}};
       for(const name of ['pushState','replaceState']){const original=history[name];originals[name]=original;const wrapped=function(...args){const result=Reflect.apply(original,this,args);check();return result;};wrappers[name]=wrapped;history[name]=wrapped;}
       addEventListener('popstate',check);addEventListener('hashchange',check);globalThis.navigation?.addEventListener('currententrychange',check);
       stopNavigationHooks=()=>{for(const name of Object.keys(wrappers))if(history[name]===wrappers[name])history[name]=originals[name];removeEventListener('popstate',check);removeEventListener('hashchange',check);globalThis.navigation?.removeEventListener('currententrychange',check);stopNavigationHooks=null;};
@@ -2163,12 +2205,14 @@ const ExpMenuLayout = (() => {
     ${C} :is(button,input,select,textarea){font-family:inherit!important;font-size:13px!important;line-height:1.4!important;max-width:100%!important;min-width:0!important;color:var(--theme-text)!important;box-shadow:none!important}
     ${C} button:not([role=switch]),${C} :is(input:not([type=range]),textarea){min-height:26px!important;height:auto!important;margin:0!important;padding:2px 8px!important;border:1px solid color-mix(in srgb,var(--theme-text) 23%,transparent)!important;border-radius:6px!important;background:color-mix(in srgb,var(--theme-text) 7%,var(--theme-panel))!important;font-weight:400!important;white-space:normal!important;text-align:center!important}
     ${C} :is(input:not([type=range]),textarea){width:100%!important;text-align:start!important}
+    ${C} button[aria-pressed=true]{border-color:${expChosenStyle().border}!important;background:${expChosenStyle().fill}!important}
     ${C} button[role=switch]{position:relative!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:0!important;border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important}
     ${C} button[role=switch]::before{content:'';position:absolute;inset:4px 1px;border:0!important;border-radius:4px!important;background:color-mix(in srgb,var(--theme-text) 18%,var(--theme-panel))!important}
     ${C} button[role=switch]::after{content:'';position:absolute!important;top:6px!important;left:3px!important;width:12px!important;height:12px!important;border:0!important;border-radius:2px!important;background:var(--theme-text)!important;transform:none!important}
     ${C} button[role=switch][aria-checked=true]::before{background:var(--theme-accent2)!important}
     ${C} button[role=switch][aria-checked=true]::after{left:19px!important;background:var(--theme-bg)!important}
     ${C} button[role=switch]>span{display:none!important}
+    @media(pointer:coarse){${C} button[role=switch]{flex-basis:46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;height:36px!important;min-height:36px!important;max-height:36px!important}${C} button[role=switch]::after{top:8px!important;left:5px!important;width:20px!important;height:20px!important;border-radius:3px!important}${C} button[role=switch][aria-checked=true]::after{left:21px!important}${C} :is(input:not([type=range]):not([type=color]),textarea,select){font-size:16px!important}}
     ${C} .mini-row:has(#tdh-switch-policy){grid-template-columns:minmax(0,1fr) fit-content(70%)!important}
     ${C} .exp-native-popup{position:relative!important;display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;border-radius:6px!important;flex:none!important}
     ${C} .exp-native-popup>select{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;z-index:1;cursor:pointer}
@@ -2216,7 +2260,7 @@ const ExpMenuLayout = (() => {
     .update-notice :is(.update-text,.update-list){overflow-wrap:anywhere;line-height:1.5}
     ${C} .row:has([data-exp-adapter-health=healthy]){display:none!important}
     ${S} [hidden]{display:none!important}
-    @media(forced-colors:active){${S} :is(button,input,select,textarea,summary){forced-color-adjust:auto!important;border-color:ButtonText!important}${C} button[role=switch]::before{background:ButtonFace!important;border:1px solid ButtonText!important}${C} button[role=switch][aria-checked=true]::before{background:Highlight!important}${C} button[role=switch]::after{background:ButtonText!important}${C} [data-exp-system-item=reset]>button{background:ButtonFace!important;color:ButtonText!important}}
+    @media(forced-colors:active){${S} :is(button,input,select,textarea,summary){forced-color-adjust:auto!important;border-color:ButtonText!important}${C} button[role=switch]::before{background:ButtonFace!important;border:1px solid ButtonText!important}${C} button[role=switch][aria-checked=true]::before{background:Highlight!important}${C} button[role=switch]::after{background:ButtonText!important}${C} [data-exp-system-item=reset]>button{background:ButtonFace!important;color:ButtonText!important}${C} button[aria-pressed=true]{forced-color-adjust:none!important;border-color:Highlight!important;background:Highlight!important;color:HighlightText!important}}
   `;
   const paths={gift:'M3 7h14v4H3Zm2 4v7h10v-7M10 7v11M10 7C4 7 4 1 7 2c3 0 3 5 3 5Zm0 0c6 0 6-6 3-5-3 0-3 5-3 5Z',sliders:'M3 5h14M3 10h14M3 15h14M7 3v4m6 1v4m-8 1v4',system:'M10 4.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Zm0 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0-6v2.5m0 11V18M2 10h2.5m11 0H18M4.34 4.34l1.77 1.77m7.78 7.78 1.77 1.77m0-11.32-1.77 1.77m-7.78 7.78-1.77 1.77',brush:'m4 15 9-11 3 3-9 10H3v-3',shield:'M10 2 3 5v5c0 4 7 8 7 8s7-4 7-8V5Z',bag:'M4 6h12v12H4ZM7 6V4a3 3 0 0 1 6 0v2',sparkle:'m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z',feed:'M3 3h14v14H3ZM6 6h8M6 10h8m-8 4h5',read:'M3 3h6l1 2 1-2h6v14h-6l-1 1-1-1H3Zm7 2v13',filter:'M3 4h14l-5 6v7l-4-2v-5Z',screen:'M2 4h16v10H2Zm5 13h6m-3-3v3',globe:'M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM2 10h16M10 2c3 3 3 13 0 16M10 2c-3 3-3 13 0 16',people:'M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 8v-3a5 5 0 0 1 10 0v3m1-9a3 3 0 0 0 0-6m1 9a4 4 0 0 1 4 4v2'};
   const iconFor={campaigns:'gift',drops:'gift',settings:'sliders',advanced:'sliders',look:'brush',appearance:'brush',system:'system',protect:'shield',protection:'shield',amazon:'bag',walmart:'bag',ebay:'bag',etsy:'bag',target:'bag','best buy':'bag',retailer:'bag',highlights:'sparkle',feed:'feed',read:'read',filters:'filter',people:'people',streams:'screen','current site':'globe',site:'globe'};
@@ -2397,6 +2441,7 @@ const ExpMenuTypography = (() => {
     [data-exp-menu-typography] :is(.row,.mini-row,.setting-row)>select{width:100%!important;max-width:100%!important;min-width:0!important;justify-self:end}
     [data-exp-menu-typography] select{box-sizing:border-box;min-height:32px!important;padding:5px 8px!important;font-size:var(--exp-font-size-body,14px)!important;line-height:1.4!important;font-weight:400}
     [data-exp-menu-typography] :is(input:not([type=range]):not([type=color]),textarea){font-size:var(--exp-font-size-body,14px)!important;line-height:1.45;min-height:32px}
+    @media(pointer:coarse){[data-exp-menu-typography] :is(input:not([type=range]):not([type=color]),textarea,select){font-size:16px!important}}
     [data-exp-menu-typography] .fl-tool-header{align-items:center!important;padding:9px 10px!important;gap:10px}
     [data-exp-menu-typography] .fl-tool-title{font-size:var(--exp-font-size-body,14px)!important;font-weight:600!important;line-height:1.4!important}
     [data-exp-menu-typography] .fl-tool-chevron{flex:none;display:grid;place-items:center;align-self:center;padding:0;width:14px;line-height:1.4}
@@ -2432,17 +2477,44 @@ const ExpMenuPreferences = (() => {
   let memory='compact';
   const valid=value=>Object.hasOwn(sizes,value)?value:'compact';
   function menuSizePreference(){try {const stored=localStorage.getItem(key);memory=valid(stored);}catch {}return memory;}
-  function setMenuSizePreference(size){memory=valid(size);try{localStorage.setItem(key,memory);}catch{}document.dispatchEvent(new CustomEvent(eventName,{detail:memory}));return memory;}
+  function setMenuSizePreference(size){memory=valid(size);memoryWidth=null;liveWidth=null;try{localStorage.setItem(key,memory);localStorage.removeItem(widthKey);}catch{}document.dispatchEvent(new CustomEvent(eventName,{detail:memory}));return memory;}
+  // A dragged menu width, saved per device like Menu Size. It applies only to the open menu; notices and
+  // closed-state cards keep the Menu Size width. Read values are clamped to the window, never rewritten by it.
+  const widthKey='exp:suite:menu-width',MIN_WIDTH=280,MAX_WIDTH=720,PAGE_ROOM=160;
+  let memoryWidth=null,liveWidth=null;
+  const clampWidth=(value,max=MAX_WIDTH)=>Math.round(Math.min(max,Math.max(MIN_WIDTH,value)));
+  // The widest the window allows, never narrower than the Menu Size width the menu already renders at.
+  const windowLimit=()=>Math.max(MIN_WIDTH,Math.min(MAX_WIDTH,Math.floor(innerWidth-PAGE_ROOM)));
+  const widthLimit=()=>Math.max(windowLimit(),sizes[menuSizePreference()].width);
+  function menuCustomWidth(){
+    try{const stored=Number(localStorage.getItem(widthKey));memoryWidth=Number.isFinite(stored)&&stored>0?clampWidth(stored):null;}catch{}
+    return liveWidth??memoryWidth;
+  }
+  function menuOpenWidth(){const custom=menuCustomWidth();return custom==null?sizes[menuSizePreference()].width:Math.min(custom,widthLimit());}
+  function setMenuWidth(width,{save=true}={}){
+    const value=width==null||!Number.isFinite(Number(width))?null:clampWidth(Number(width),widthLimit());
+    if(save){liveWidth=null;memoryWidth=value;try{value==null?localStorage.removeItem(widthKey):localStorage.setItem(widthKey,String(value));}catch{}}
+    else liveWidth=value;
+    document.dispatchEvent(new CustomEvent(eventName,{detail:menuSizePreference()}));
+    return value;
+  }
   function bindMenuSize({host,shadow,panel,onLayout=()=>{}}){
     const disposeTypography=ExpMenuTypography.mount({shadow,panel});
     function apply(size){
       memory=valid(size);const value=sizes[memory];host.dataset.expMenuSize=memory;
       for(const token of ['padding','row','control'])host.style.setProperty('--exp-menu-'+token,value[token]+'px');
       host.style.setProperty('--exp-font-size-body',value.body+'px');host.style.setProperty('--exp-font-size-small',value.small+'px');host.style.setProperty('--exp-menu-width',value.width+'px');
-      for(const select of shadow.querySelectorAll('[data-exp-menu-size-select]')){select.value=memory;select.dispatchEvent(new Event('input',{bubbles:true}));}
+      // While a dragged width is in use the select says Custom, so choosing any size (even the same one) clears it.
+      const custom=menuCustomWidth()!=null;
+      for(const select of shadow.querySelectorAll('[data-exp-menu-size-select]')){
+        let option=select.querySelector('option[value="custom"]');
+        if(custom&&!option){option=document.createElement('option');option.value='custom';option.textContent='Custom';option.disabled=true;select.append(option);}
+        if(option)option.hidden=!custom;
+        select.value=custom?'custom':memory;select.dispatchEvent(new Event('input',{bubbles:true}));
+      }
       onLayout();
     }
-    const changed=event=>apply(event.detail),storage=event=>{if(event.key===key||event.key===null)apply(menuSizePreference());};
+    const changed=event=>apply(event.detail),storage=event=>{if(event.key===key||event.key===widthKey||event.key===null)apply(menuSizePreference());};
     document.addEventListener(eventName,changed);addEventListener('storage',storage);apply(menuSizePreference());
     return ()=>{document.removeEventListener(eventName,changed);removeEventListener('storage',storage);disposeTypography();};
   }
@@ -2454,7 +2526,52 @@ const ExpMenuPreferences = (() => {
     for(const [value,label] of [['standard','Standard'],['compact','Compact'],['mini','Mini']]){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}
     select.value=menuSizePreference();select.addEventListener('change',()=>setMenuSizePreference(select.value));row.append(copy,select);return row;
   }
-  return Object.freeze({menuSizePreference,setMenuSizePreference,bindMenuSize,createMenuSizeControls,menuSizeTokens:()=>sizes[menuSizePreference()]});
+  const LEAN_GRIP=':is(#tdh-tools-dock,[data-exp-menu-layout="lean"])[data-exp-menu-layout="lean"]>[data-exp-menu-grip]:not([hidden])';
+  const GRIP_CSS=`[data-exp-menu-grip]{display:none}
+    ${LEAN_GRIP}{display:block;position:absolute;top:0;bottom:0;left:0;z-index:3;width:6px;margin:0;padding:0;border:0;background:transparent;cursor:ew-resize;touch-action:none;outline:none}
+    [data-exp-menu-grip]::after{content:"";position:absolute;top:12px;bottom:12px;left:1px;width:2px;border-radius:1px;background:transparent}
+    [data-exp-menu-grip]:is(:hover,[data-dragging])::after{background:color-mix(in srgb,var(--theme-accent) 70%,transparent)}
+    [data-exp-menu-grip]:focus-visible::after{top:4px;bottom:4px;width:3px;background:var(--theme-focus,var(--theme-accent2,var(--theme-accent)))}
+    @media(pointer:coarse){${LEAN_GRIP}{width:12px}}
+    @media(forced-colors:active){[data-exp-menu-grip]:is(:hover,:focus-visible,[data-dragging])::after{background:Highlight}}`;
+  // Drag the menu's page-facing (left) edge to widen it; double-click resets to the Menu Size width.
+  // Arrow keys move it in 16px steps, Home and End go to the narrowest and widest.
+  function bindMenuResize({host,shadow,panel}){
+    if(!shadow.querySelector('style[data-exp-menu-grip]')){const style=document.createElement('style');style.dataset.expMenuGrip='1';style.textContent=GRIP_CSS;shadow.append(style);}
+    const grip=document.createElement('div');grip.dataset.expMenuGrip='1';grip.dataset.expOwned='1';grip.tabIndex=0;
+    for(const [name,value] of [['role','separator'],['aria-orientation','vertical'],['aria-label','Menu Width']])grip.setAttribute(name,value);
+    let drag=null,frame=0,pending=null;
+    const refresh=()=>{
+      grip.hidden=windowLimit()<=MIN_WIDTH||host.dataset.menuSide==='viewport'||panel.hasAttribute('data-exp-menu-fixed-width');
+      grip.setAttribute('aria-valuemin',String(MIN_WIDTH));grip.setAttribute('aria-valuemax',String(widthLimit()));grip.setAttribute('aria-valuenow',String(menuOpenWidth()));
+      if(grip.parentNode!==panel)panel.append(grip);
+    };
+    const flush=()=>{frame=0;if(pending!=null)setMenuWidth(pending,{save:false});};
+    const down=event=>{
+      if(event.button!==0||grip.hidden)return;
+      event.preventDefault();
+      try{grip.setPointerCapture(event.pointerId);}catch{}
+      drag={id:event.pointerId,x:event.clientX,width:panel.getBoundingClientRect().width};pending=null;grip.dataset.dragging='1';
+    };
+    const move=event=>{if(!drag||event.pointerId!==drag.id)return;pending=drag.width+drag.x-event.clientX;if(!frame)frame=requestAnimationFrame(flush);};
+    const up=event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      cancelAnimationFrame(frame);frame=0;const width=pending;pending=null;drag=null;delete grip.dataset.dragging;
+      if(width!=null)setMenuWidth(width);refresh();
+    };
+    const key=event=>{
+      const now=menuOpenWidth(),next=({ArrowLeft:now+16,ArrowRight:now-16,Home:MIN_WIDTH,End:widthLimit()})[event.key];
+      // The key still reaches the menu, so it counts as activity and keeps the menu open.
+      if(next==null)return;event.preventDefault();setMenuWidth(next);refresh();
+    };
+    const reset=event=>{event.preventDefault();setMenuWidth(null);refresh();};
+    grip.addEventListener('pointerdown',down);grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',up);grip.addEventListener('pointercancel',up);
+    grip.addEventListener('keydown',key);grip.addEventListener('dblclick',reset);
+    const side=new MutationObserver(refresh);side.observe(host,{attributes:true,attributeFilter:['data-menu-side']});side.observe(panel,{attributes:true,attributeFilter:['data-exp-menu-fixed-width']});
+    document.addEventListener(eventName,refresh);addEventListener('resize',refresh);refresh();
+    return ()=>{cancelAnimationFrame(frame);side.disconnect();document.removeEventListener(eventName,refresh);removeEventListener('resize',refresh);grip.remove();};
+  }
+  return Object.freeze({menuSizePreference,setMenuSizePreference,bindMenuSize,bindMenuResize,createMenuSizeControls,menuSizeTokens:()=>sizes[menuSizePreference()],menuCustomWidth,menuOpenWidth,setMenuWidth});
 })();
 
 // Site paint uses the charcoal menu neutrals with the product's colour and the shared device-mode resolver.
@@ -2534,7 +2651,7 @@ const ExpLauncherFlyout = (() => {
 // exp-core owns shared UI, launcher, diagnostics, update, and coordination behavior.
 const ExtraPotionsCore = (() => {
   'use strict';
-  const version = '3.18.4';
+  const version = '3.19.0';
   const sourceVersion = version; // Backward-compatible alias for Core's own foundation version.
   const SUPPORT_URL = 'https://ko-fi.com/expdare';
   const protocol = 'exp-core-coordination-v1';
@@ -2706,6 +2823,7 @@ const ExtraPotionsCore = (() => {
     .copy>.help,.row-copy>small,.help,.empty,.note,.meta{font-size:var(--exp-font-size-small,11px);line-height:1.4;color:var(--theme-muted)}
     .copy>.help,.row-copy>small{display:block;margin-top:3px}
     .toggleSwitch{padding:0;min-width:34px;max-width:34px;min-height:20px;max-height:20px}
+    @media (pointer:coarse){.toggleSwitch{min-width:46px;max-width:46px;min-height:28px;max-height:28px}}
     .toggleSwitch>span{display:none}
     .row>.life-btn,.mini-row>.life-btn{width:auto;min-width:50px;margin:0;padding:3px 7px}
     .row>select,.mini-row>select{max-width:55%}
@@ -2743,7 +2861,11 @@ const ExtraPotionsCore = (() => {
   const TOGGLE_MUTED = 'var(--theme-muted,var(--muted,#9aa0a6))';
   const TOGGLE_TEXT = 'var(--theme-text,var(--text,#f4f4f6))';
   const TOGGLE_ACCENT = 'var(--theme-accent,var(--accent,var(--teal,#8b5cf6)))';
-  const MATTE_TOGGLE_CHROME_CSS = `${TOGGLE}{position:relative!important;box-sizing:border-box!important;flex:none!important;width:34px!important;height:20px!important;min-width:34px!important;min-height:20px!important;padding:0!important;border:1px solid color-mix(in srgb,${TOGGLE_LINE} 88%,${TOGGLE_MUTED} 12%)!important;border-radius:6px!important;background:color-mix(in srgb,${TOGGLE_BG} 84%,${TOGGLE_PANEL} 16%)!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.018)!important;cursor:pointer!important}${TOGGLE}:not(:has(> span))::after{content:""!important;position:absolute!important;top:2px!important;left:2px!important;width:14px!important;height:14px!important;box-sizing:border-box!important;border:0!important;border-radius:4px!important;background:color-mix(in srgb,${TOGGLE_MUTED} 82%,${TOGGLE_TEXT} 18%)!important;box-shadow:none!important}${TOGGLE}>span{display:block!important;position:absolute!important;top:2px!important;left:2px!important;width:14px!important;height:14px!important;box-sizing:border-box!important;border:0!important;border-radius:4px!important;background:color-mix(in srgb,${TOGGLE_MUTED} 82%,${TOGGLE_TEXT} 18%)!important;box-shadow:none!important}${TOGGLE}[aria-checked="true"]{border-color:color-mix(in srgb,${TOGGLE_LINE} 52%,${TOGGLE_ACCENT} 48%)!important;background:color-mix(in srgb,${TOGGLE_PANEL} 72%,${TOGGLE_ACCENT} 28%)!important;background-image:none!important}${TOGGLE}[aria-checked="true"]:not(:has(> span))::after{transform:translateX(14px)!important;background:${TOGGLE_TEXT}!important}${TOGGLE}[aria-checked="true"]>span{transform:translateX(14px)!important;background:${TOGGLE_TEXT}!important}:host([data-ui-theme="pride"]) ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-ui-theme="pride"] ${TOGGLE}[aria-checked="true"],:host([data-theme-skin="gradient"]) ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-theme-skin="gradient"]:not([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"]{background-image:none!important;border-color:color-mix(in srgb,${TOGGLE_LINE} 52%,${TOGGLE_ACCENT} 48%)!important;background:color-mix(in srgb,${TOGGLE_PANEL} 72%,${TOGGLE_ACCENT} 28%)!important}:host([data-ui-theme="contrast"]) ${TOGGLE},:host([data-ui-theme="obsidian"]) ${TOGGLE},.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE},.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}{border:2px solid #fff!important;background:#050505!important;background-image:none!important}:host([data-ui-theme="contrast"]) ${TOGGLE}:not(:has(> span))::after,:host([data-ui-theme="obsidian"]) ${TOGGLE}:not(:has(> span))::after,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}:not(:has(> span))::after,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}:not(:has(> span))::after{top:0!important;left:0!important;border:1px solid #050505!important;background:#fff!important}:host([data-ui-theme="contrast"]) ${TOGGLE}>span,:host([data-ui-theme="obsidian"]) ${TOGGLE}>span,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}>span,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}>span{top:0!important;left:0!important;border:1px solid #050505!important;background:#fff!important}:host([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"],:host([data-ui-theme="obsidian"]) ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}[aria-checked="true"]{background:#fff!important;border-color:#fff!important;background-image:none!important}:host([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,:host([data-ui-theme="obsidian"]) ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after{background:#050505!important;border-color:#fff!important;transform:translateX(14px)!important}:host([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"]>span,:host([data-ui-theme="obsidian"]) ${TOGGLE}[aria-checked="true"]>span,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}[aria-checked="true"]>span,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}[aria-checked="true"]>span{background:#050505!important;border-color:#fff!important;transform:translateX(14px)!important}@media (forced-colors: active){${TOGGLE}{forced-color-adjust:none;border:1px solid CanvasText!important;background:Canvas!important;background-image:none!important}${TOGGLE}:not(:has(> span))::after{border-color:CanvasText!important;background:CanvasText!important}${TOGGLE}>span{border-color:CanvasText!important;background:CanvasText!important}${TOGGLE}[aria-checked="true"]{border-color:Highlight!important;background:Highlight!important;background-image:none!important}${TOGGLE}[aria-checked="true"]:not(:has(> span))::after{border-color:HighlightText!important;background:HighlightText!important}${TOGGLE}[aria-checked="true"]>span{border-color:HighlightText!important;background:HighlightText!important}}`;
+  const TOGGLE_CHOSEN = expChosenStyle({ panel: TOGGLE_PANEL, line: TOGGLE_LINE, accent: TOGGLE_ACCENT });
+  const TOGGLE_CONTRAST = suffix => [':host([data-ui-theme="contrast"])', ':host([data-ui-theme="obsidian"])', '.exp-core-theme[data-ui-theme="contrast"]', '.exp-core-theme[data-ui-theme="obsidian"]'].map(scope => `${scope} ${TOGGLE}${suffix}`).join(',');
+  // Touch screens get a 46x28 switch; the knob keeps the same inset and travels further.
+  const COARSE_TOGGLE_CSS = `@media (pointer:coarse){${TOGGLE}{width:46px!important;height:28px!important;min-width:46px!important;max-width:46px!important;min-height:28px!important;max-height:28px!important}${TOGGLE}:not(:has(> span))::after,${TOGGLE}>span{top:3px!important;left:3px!important;width:20px!important;height:20px!important}${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,${TOGGLE}[aria-checked="true"]>span{transform:translateX(18px)!important}${TOGGLE_CONTRAST(':not(:has(> span))::after')},${TOGGLE_CONTRAST('>span')}{top:1px!important;left:1px!important;width:22px!important;height:22px!important}${TOGGLE_CONTRAST('[aria-checked="true"]:not(:has(> span))::after')},${TOGGLE_CONTRAST('[aria-checked="true"]>span')}{transform:translateX(18px)!important}}`;
+  const MATTE_TOGGLE_CHROME_CSS = `${TOGGLE}{position:relative!important;box-sizing:border-box!important;flex:none!important;width:34px!important;height:20px!important;min-width:34px!important;min-height:20px!important;padding:0!important;border:1px solid color-mix(in srgb,${TOGGLE_LINE} 88%,${TOGGLE_MUTED} 12%)!important;border-radius:6px!important;background:color-mix(in srgb,${TOGGLE_BG} 84%,${TOGGLE_PANEL} 16%)!important;background-image:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.018)!important;cursor:pointer!important}${TOGGLE}:not(:has(> span))::after{content:""!important;position:absolute!important;top:2px!important;left:2px!important;width:14px!important;height:14px!important;box-sizing:border-box!important;border:0!important;border-radius:4px!important;background:color-mix(in srgb,${TOGGLE_MUTED} 82%,${TOGGLE_TEXT} 18%)!important;box-shadow:none!important}${TOGGLE}>span{display:block!important;position:absolute!important;top:2px!important;left:2px!important;width:14px!important;height:14px!important;box-sizing:border-box!important;border:0!important;border-radius:4px!important;background:color-mix(in srgb,${TOGGLE_MUTED} 82%,${TOGGLE_TEXT} 18%)!important;box-shadow:none!important}${TOGGLE}[aria-checked="true"]{border-color:${TOGGLE_CHOSEN.border}!important;background:${TOGGLE_CHOSEN.fill}!important;background-image:none!important}${TOGGLE}[aria-checked="true"]:not(:has(> span))::after{transform:translateX(14px)!important;background:${TOGGLE_TEXT}!important}${TOGGLE}[aria-checked="true"]>span{transform:translateX(14px)!important;background:${TOGGLE_TEXT}!important}:host([data-ui-theme="pride"]) ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-ui-theme="pride"] ${TOGGLE}[aria-checked="true"],:host([data-theme-skin="gradient"]) ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-theme-skin="gradient"]:not([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"]{background-image:none!important;border-color:${TOGGLE_CHOSEN.border}!important;background:${TOGGLE_CHOSEN.fill}!important}:host([data-ui-theme="contrast"]) ${TOGGLE},:host([data-ui-theme="obsidian"]) ${TOGGLE},.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE},.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}{border:2px solid #fff!important;background:#050505!important;background-image:none!important}:host([data-ui-theme="contrast"]) ${TOGGLE}:not(:has(> span))::after,:host([data-ui-theme="obsidian"]) ${TOGGLE}:not(:has(> span))::after,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}:not(:has(> span))::after,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}:not(:has(> span))::after{top:0!important;left:0!important;border:1px solid #050505!important;background:#fff!important}:host([data-ui-theme="contrast"]) ${TOGGLE}>span,:host([data-ui-theme="obsidian"]) ${TOGGLE}>span,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}>span,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}>span{top:0!important;left:0!important;border:1px solid #050505!important;background:#fff!important}:host([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"],:host([data-ui-theme="obsidian"]) ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}[aria-checked="true"],.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}[aria-checked="true"]{background:#fff!important;border-color:#fff!important;background-image:none!important}:host([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,:host([data-ui-theme="obsidian"]) ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}[aria-checked="true"]:not(:has(> span))::after{background:#050505!important;border-color:#fff!important;transform:translateX(14px)!important}:host([data-ui-theme="contrast"]) ${TOGGLE}[aria-checked="true"]>span,:host([data-ui-theme="obsidian"]) ${TOGGLE}[aria-checked="true"]>span,.exp-core-theme[data-ui-theme="contrast"] ${TOGGLE}[aria-checked="true"]>span,.exp-core-theme[data-ui-theme="obsidian"] ${TOGGLE}[aria-checked="true"]>span{background:#050505!important;border-color:#fff!important;transform:translateX(14px)!important}@media (forced-colors: active){${TOGGLE}{forced-color-adjust:none;border:1px solid CanvasText!important;background:Canvas!important;background-image:none!important}${TOGGLE}:not(:has(> span))::after{border-color:CanvasText!important;background:CanvasText!important}${TOGGLE}>span{border-color:CanvasText!important;background:CanvasText!important}${TOGGLE}[aria-checked="true"]{border-color:Highlight!important;background:Highlight!important;background-image:none!important}${TOGGLE}[aria-checked="true"]:not(:has(> span))::after{border-color:HighlightText!important;background:HighlightText!important}${TOGGLE}[aria-checked="true"]>span{border-color:HighlightText!important;background:HighlightText!important}}` + COARSE_TOGGLE_CSS;
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   const emit = (type, productId) => document.dispatchEvent(new CustomEvent('exp-core:coordination', { detail: { protocol, type, productId } }));
@@ -3921,6 +4043,21 @@ const ExtraPotionsCore = (() => {
   // (above it, or below it when the launchers are anchored at the top) and shares its right edge; when the
   // window is too short for that, it sits beside the menu, on its left, instead of overlapping it. With no
   // menu open it takes the menu's place: above a reserved surface, or beside the launcher grid.
+  // Notices stay above the iPhone home indicator: env(safe-area-inset-bottom), read through one hidden probe.
+  // A page, or a test, can supply the inset with --exp-safe-area-bottom on <html>.
+  let safeAreaProbe = null;
+  function safeAreaBottom() {
+    try {
+      if (!safeAreaProbe?.isConnected) {
+        safeAreaProbe = document.createElement('div');
+        safeAreaProbe.dataset.expOwned = '1';
+        safeAreaProbe.setAttribute('aria-hidden', 'true');
+        safeAreaProbe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:0 0 var(--exp-safe-area-bottom,env(safe-area-inset-bottom,0px)) 0';
+        document.documentElement.append(safeAreaProbe);
+      }
+      return Math.max(0, parseFloat(getComputedStyle(safeAreaProbe).paddingBottom) || 0);
+    } catch { return 0; }
+  }
   function placeNotice(host, notice, panel = null) {
     const geometry = surfaceGeometry(host, notice);
     if (!geometry) return null;
@@ -3928,10 +4065,11 @@ const ExtraPotionsCore = (() => {
     const width = notice.offsetWidth || 260;
     const height = notice.offsetHeight || notice.scrollHeight || 72;
     const menu = panel && !panel.hidden && panel.getClientRects().length ? panel.getBoundingClientRect() : null;
+    const floor = innerHeight - safeAreaBottom();
     let right, top;
     if (menu?.width && menu?.height) {
       const beyond = anchorTop ? menu.bottom + 8 : menu.top - height - 8;
-      const fits = anchorTop ? beyond + height <= innerHeight - 8 : beyond >= 8;
+      const fits = anchorTop ? beyond + height <= floor - 8 : beyond >= 8;
       if (fits) {
         right = menu.right;
         top = beyond;
@@ -3959,7 +4097,7 @@ const ExtraPotionsCore = (() => {
       top = anchorTop ? own.bottom + 8 : own.top - height - 8;
     }
     const left = Math.round(Math.max(8, Math.min(innerWidth - width - 8, right - width)));
-    top = Math.round(Math.max(8, Math.min(innerHeight - height - 8, top)));
+    top = Math.round(Math.max(8, Math.min(floor - height - 8, top)));
     notice.style.setProperty('left', left + 'px', 'important');
     notice.style.setProperty('right', 'auto', 'important');
     notice.style.setProperty('top', top + 'px', 'important');
@@ -4380,10 +4518,43 @@ const ExtraPotionsCore = (() => {
     try { if (typeof GM_setValue === 'function') { GM_setValue(key, value); return; } } catch {}
     try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
   }
+  function storageDelete(key) {
+    try { if (typeof GM_deleteValue === 'function') { GM_deleteValue(key); return; } } catch {}
+    try { localStorage.removeItem(key); } catch {}
+  }
+  // Notices already shown, per product: one stored list of change ids, newest last, at most NOTICE_LIST_LIMIT.
+  // Earlier Cores kept one exp:v3:<product>:notice:<change> key per change; those still count as shown, are
+  // folded into the list, and are removed (once per product and page, where the manager can list its values).
+  const NOTICE_LIST_LIMIT = 20;
+  const prunedNoticeProducts = new Set();
+  function readNoticeList(listKey) {
+    const list = storageRead(listKey, []);
+    return Array.isArray(list) ? list.filter(item => typeof item === 'string') : [];
+  }
+  function rememberNotices(listKey, ids) {
+    const list = readNoticeList(listKey).filter(item => !ids.includes(item));
+    storageWrite(listKey, [...list, ...ids].slice(-NOTICE_LIST_LIMIT));
+  }
+  function foldLegacyNotices(product, listKey) {
+    if (prunedNoticeProducts.has(product)) return;
+    prunedNoticeProducts.add(product);
+    const prefix = `exp:v3:${product}:notice:`, keys = new Set();
+    try { if (typeof GM_listValues === 'function') for (const key of GM_listValues()) if (String(key).startsWith(prefix)) keys.add(String(key)); } catch {}
+    try { for (let index = 0; index < localStorage.length; index += 1) { const key = localStorage.key(index); if (key?.startsWith(prefix)) keys.add(key); } } catch {}
+    if (!keys.size) return;
+    rememberNotices(listKey, [...keys].map(key => key.slice(prefix.length)));
+    for (const key of keys) storageDelete(key);
+  }
   function claimNotice(productId, changeId) {
-    const key = `exp:v3:${String(productId || 'product')}:notice:${String(changeId || 'change')}`;
-    if (storageRead(key, false) === true) return false;
-    storageWrite(key, true);
+    const product = String(productId || 'product'), change = String(changeId || 'change');
+    const listKey = `exp:v3:${product}:notices-shown`, legacyKey = `exp:v3:${product}:notice:${change}`;
+    const legacy = storageRead(legacyKey, false) === true;
+    foldLegacyNotices(product, listKey);
+    if (legacy || readNoticeList(listKey).includes(change)) {
+      if (legacy) { rememberNotices(listKey, [change]); storageDelete(legacyKey); }
+      return false;
+    }
+    rememberNotices(listKey, [change]);
     return true;
   }
   function consumeVersionChange(productId, currentVersion, legacyKey = '') {
@@ -4513,6 +4684,30 @@ const ExtraPotionsCore = (() => {
     delete document.documentElement.dataset.expNoticeOwner;
     document.dispatchEvent(new Event('exp-core:notice-released'));
   }
+  // While the pointer or keyboard focus is inside a notice, its auto-hide waits; once neither is, the full
+  // duration starts again. reset() forgets both when the notice hides or reopens (a click that hides it leaves
+  // no pointerleave behind).
+  function holdNoticeWhileInUse(notice, { pause = () => {}, resume = () => {} } = {}) {
+    let pointer = false, focus = false;
+    const held = () => pointer || focus;
+    const set = (kind, value) => {
+      const before = held();
+      if (kind === 'pointer') pointer = value; else focus = value;
+      if (held() && !before) pause(); else if (!held() && before) resume();
+    };
+    const listeners = {
+      pointerenter: () => set('pointer', true),
+      pointerleave: () => set('pointer', false),
+      focusin: () => set('focus', true),
+      focusout: event => { if (!notice.contains(event.relatedTarget)) set('focus', false); },
+    };
+    for (const [type, listener] of Object.entries(listeners)) notice.addEventListener(type, listener);
+    return Object.freeze({
+      held,
+      reset() { pointer = false; focus = false; },
+      destroy() { for (const [type, listener] of Object.entries(listeners)) notice.removeEventListener(type, listener); },
+    });
+  }
   function createMenuNotice(options = {}) {
     const { shadow, panel, notice, versionButton = null } = options;
     const host = options.host || shadow?.host;
@@ -4545,6 +4740,8 @@ const ExtraPotionsCore = (() => {
     const returnFocus=options.returnFocus||versionButton;
     const syncTheme = () => syncNoticeTheme(notice, themeSource);
     function clearTimer() { clearTimeout(timer); timer = 0; }
+    function armTimer() { clearTimer(); if (durationMs && !hold.held()) timer = setTimeout(hide, durationMs); }
+    const hold = holdNoticeWhileInUse(notice, { pause: clearTimer, resume: () => { if (!notice.hidden) armTimer(); } });
     function queueLayout() {
       if (destroyed || frame) return;
       frame = requestAnimationFrame(() => { frame = 0; layout(); });
@@ -4561,6 +4758,7 @@ const ExtraPotionsCore = (() => {
     function retry() { if (waiting && !destroyed) show(); }
     function hide() {
       clearTimer();
+      hold.reset();
       waiting = false;
       const focused=notice.contains(shadow.activeElement);notice.hidden = true;
       returnFocus?.setAttribute('aria-expanded', 'false');
@@ -4572,8 +4770,7 @@ const ExtraPotionsCore = (() => {
       waiting = false;
       notice.hidden = false;
       returnFocus?.setAttribute('aria-expanded', 'true');
-      clearTimer();
-      if (durationMs) timer = setTimeout(hide, durationMs);
+      armTimer();
       queueLayout();
     }
     function toggle() { if (notice.hidden) show(); else hide(); }
@@ -4584,6 +4781,7 @@ const ExtraPotionsCore = (() => {
       if (!menuOpen && !notice.hidden && !takeNoticeTurn(token)) {
         clearTimer();
         notice.hidden = true;
+        hold.reset();
         returnFocus?.setAttribute('aria-expanded', 'false');
         waiting = true;
       }
@@ -4609,6 +4807,7 @@ const ExtraPotionsCore = (() => {
         destroyed = true;
         cancelAnimationFrame(frame);
         clearTimer();
+        hold.destroy();
         resize.disconnect();
         mutation.disconnect();
         notice.removeEventListener('keydown',escape);dismiss.removeEventListener('click', hide);
@@ -4769,6 +4968,7 @@ const ExtraPotionsCore = (() => {
       },
     });
     removers.push(ExpMenuPreferences.bindMenuSize({host,shadow,panel,onLayout:options.onLayout}));
+    removers.push(ExpMenuPreferences.bindMenuResize({host,shadow,panel}));
     menuControllers.set(host, controller);
     return controller;
   }
@@ -4841,7 +5041,7 @@ const ExtraPotionsCore = (() => {
       Object.assign(launcher.style,{top:top+'px',right:right+'px',bottom:'auto',left:'auto',zIndex:open?'2147483647':'2147483600'});
       Object.assign(panel.style,{overflowY:'auto',overflowX:'hidden',overscrollBehavior:'contain',zIndex:open?'2147483647':'2147483599'});
       if (!open) return;
-      placeMenu(host, panel, menuWidth());
+      placeMenu(host, panel, ExpMenuPreferences.menuOpenWidth());
       menuNotices.forEach(notice=>notice.layout());
     }
     let arrangement, resize, mutation;
@@ -5129,7 +5329,7 @@ const ExtraPotionsCore = (() => {
     notice.className = 'update-notice';
     notice.dataset.expUpdateNotice = '1';
     notice.hidden = true;
-    notice.innerHTML = '<button type="button" class="update-dismiss" aria-label="Dismiss Update Notice">×</button><div class="update-head"><div class="update-heading"><div class="update-kicker">What\'s New</div><div class="update-title"></div></div><div class="update-version"></div></div><div class="update-text"></div><ul class="update-list"></ul><div class="update-footer"><a class="update-release" target="_blank" rel="noopener noreferrer">GitHub Release</a><a class="update-action" target="_blank" rel="noopener noreferrer">Install Update</a></div>';
+    notice.innerHTML = '<button type="button" class="update-dismiss" aria-label="Dismiss Update Notice">×</button><div class="update-head"><div class="update-heading"><div class="update-title"></div></div><div class="update-version"></div></div><div class="update-text"></div><ul class="update-list"></ul><div class="update-footer"><a class="update-release" target="_blank" rel="noopener noreferrer">GitHub Release</a><a class="update-action" target="_blank" rel="noopener noreferrer">Install Update</a></div>';
     (shadow.querySelector('.exp-core-theme') || shadow).append(notice);
     const controller = createMenuNotice({
       host,
@@ -5141,7 +5341,6 @@ const ExtraPotionsCore = (() => {
       durationMs: options.durationMs ?? 30000,
     });
     function show(state = {}) {
-      notice.querySelector('.update-kicker').textContent = state.kicker || "What's New";
       notice.querySelector('.update-title').textContent = state.title || '';
       notice.querySelector('.update-version').textContent = state.version ? 'v' + state.version : '';
       notice.querySelector('.update-text').textContent = state.text || '';
@@ -5342,11 +5541,11 @@ const ExtraPotionsCore = (() => {
     return Object.freeze({ lifecycle, diagnostics, updates });
   }
 
-  const api = Object.freeze({...ExtraPotionsTools,setMenuHelp:ExpMenuHelp.setMenuHelp,...ExpMenuPreferences,...ExpSiteColors,normalizeHealth,createHealthControls,createRecoveryGuard,version,sourceVersion,protocol,gridProtocol,reference:CoreFoundation,css:canonicalCss,themes,create,createMenuController,createProduct,menuTemplate:ExpLeanMenu.template,setMenuStatus:ExpLeanMenu.setMenuStatus,createSupportControl,createProductNotice,createLifecycle:()=>createProductLifecycle(api),createProductServices,registerLauncher,setLauncherUpdate,setLauncherProgress,bindLauncherDrag,launcherPlacement,placeMenu,placeNotice,resetLauncherGrid,layout:layoutGrid,replaceMenuContent,createDisclosure,createSystemGrid,isOwnedSheet,menuWidth,cloneSettings,applyTextGradient,injectStyle,applyTheme,applyMatteToggleChrome,applyTwoColumnSettingsGrid,applyContentDrivenMenuLayout,publishMenuPalette,createMenuNotice,takeNoticeTurn,releaseNoticeTurn,createReleaseUpdateChecker,registerFloatingNotice,layoutFloatingNotices,claimNotice,consumeVersionChange,isQuietUpgrade,focusMenuSurface,registerDiagnosticsProduct,registerSuiteProduct,suiteContract,suiteSnapshot,hasProductCapability,capabilityProviders,emitSuiteEvent,publishSuiteState,suiteStateSnapshot,latestSuiteState,subscribeSuiteState,onSuiteEvent,suiteSitePaused,suiteSitePausePersisted,setSuiteSitePaused,pageContext,observeNavigation,navigationObserverState,suiteTrust:SUITE_TRUST,registerPresentationProvider,presentationProviders,suiteHealth,readPresentationState,setPresentationState,clearPresentationState,presentationStateChain,isPresentationSuppressed,presentationPhases:PRESENTATION_PHASES,presentationChannels:PRESENTATION_CHANNELS,observePresentationState,observePage,observePageBatch,pageObserverState,suiteProducts:SUITE_PRODUCTS,suitePriority:SUITE_PRIORITY,productCompatibility:productCompatibilityReport,createCompatibilityControls:createSuiteCompatibilityControls,bindDiagnosticsControls:ExtraPotionsDiagnostics.bindControls,createDiagnosticsReport,downloadDiagnostics,createDiagnosticsControls,mountMenuArrangement:ExpMenuArrangement.mount,mountSubmenuTabs:ExpMenuArrangement.mountTabs,menuCategories:ExpMenuArrangement.categories,categorizeMenuSections:ExpMenuArrangement.describe,createMenuCategoryDisclosure:(label,category,...contents)=>ExpMenuArrangement.createDisclosure({document,label,category,contents}),collapseMenuSubmenus:ExpMenuArrangement.collapseSubmenus,compareVersions:CoreFoundation.compareVersions});
+  const api = Object.freeze({...ExtraPotionsTools,setMenuHelp:ExpMenuHelp.setMenuHelp,...ExpMenuPreferences,...ExpSiteColors,normalizeHealth,createHealthControls,createRecoveryGuard,version,sourceVersion,protocol,gridProtocol,reference:CoreFoundation,css:canonicalCss,themes,create,createMenuController,createProduct,menuTemplate:ExpLeanMenu.template,setMenuStatus:ExpLeanMenu.setMenuStatus,createSupportControl,createProductNotice,createLifecycle:()=>createProductLifecycle(api),createProductServices,registerLauncher,setLauncherUpdate,setLauncherProgress,bindLauncherDrag,launcherPlacement,placeMenu,placeNotice,resetLauncherGrid,layout:layoutGrid,replaceMenuContent,createDisclosure,createSystemGrid,isOwnedSheet,menuWidth,cloneSettings,applyTextGradient,injectStyle,applyTheme,applyMatteToggleChrome,applyTwoColumnSettingsGrid,applyContentDrivenMenuLayout,publishMenuPalette,createMenuNotice,holdNoticeWhileInUse,takeNoticeTurn,releaseNoticeTurn,createReleaseUpdateChecker,registerFloatingNotice,layoutFloatingNotices,claimNotice,consumeVersionChange,isQuietUpgrade,focusMenuSurface,registerDiagnosticsProduct,registerSuiteProduct,suiteContract,suiteSnapshot,hasProductCapability,capabilityProviders,emitSuiteEvent,publishSuiteState,suiteStateSnapshot,latestSuiteState,subscribeSuiteState,onSuiteEvent,suiteSitePaused,suiteSitePausePersisted,setSuiteSitePaused,pageContext,observeNavigation,navigationObserverState,suiteTrust:SUITE_TRUST,registerPresentationProvider,presentationProviders,suiteHealth,readPresentationState,setPresentationState,clearPresentationState,presentationStateChain,isPresentationSuppressed,presentationPhases:PRESENTATION_PHASES,presentationChannels:PRESENTATION_CHANNELS,observePresentationState,observePage,observePageBatch,pageObserverState,suiteProducts:SUITE_PRODUCTS,suitePriority:SUITE_PRIORITY,productCompatibility:productCompatibilityReport,createCompatibilityControls:createSuiteCompatibilityControls,bindDiagnosticsControls:ExtraPotionsDiagnostics.bindControls,createDiagnosticsReport,downloadDiagnostics,createDiagnosticsControls,mountMenuArrangement:ExpMenuArrangement.mount,mountSubmenuTabs:ExpMenuArrangement.mountTabs,menuCategories:ExpMenuArrangement.categories,categorizeMenuSections:ExpMenuArrangement.describe,createMenuCategoryDisclosure:(label,category,...contents)=>ExpMenuArrangement.createDisclosure({document,label,category,contents}),collapseMenuSubmenus:ExpMenuArrangement.collapseSubmenus,compareVersions:CoreFoundation.compareVersions});
   return api;
 })();
 
-const RC={VERSION:"0.6.10",NOTES:["Licensed under the MIT License.","Built on Core 3.18.4."],GEM:"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Thread orange Asscher gem\"><polygon points=\"35.00,14.00 93.00,14.00 77.34,41.00 50.66,41.00\" fill=\"#ffd0a3\"/><polygon points=\"50.66,41.00 77.34,41.00 64.00,64.00\" fill=\"#ff7636\"/><polygon points=\"93.00,14.00 114.00,35.00 87.00,50.66 77.34,41.00\" fill=\"#ff8d4b\"/><polygon points=\"77.34,41.00 87.00,50.66 64.00,64.00\" fill=\"#ff4500\"/><polygon points=\"114.00,35.00 114.00,93.00 87.00,77.34 87.00,50.66\" fill=\"#ff7636\"/><polygon points=\"87.00,50.66 87.00,77.34 64.00,64.00\" fill=\"#c6350d\"/><polygon points=\"114.00,93.00 93.00,114.00 77.34,87.00 87.00,77.34\" fill=\"#ff4500\"/><polygon points=\"87.00,77.34 77.34,87.00 64.00,64.00\" fill=\"#a82d0d\"/><polygon points=\"93.00,114.00 35.00,114.00 50.66,87.00 77.34,87.00\" fill=\"#c6350d\"/><polygon points=\"77.34,87.00 50.66,87.00 64.00,64.00\" fill=\"#dd4814\"/><polygon points=\"35.00,114.00 14.00,93.00 41.00,77.34 50.66,87.00\" fill=\"#a82d0d\"/><polygon points=\"50.66,87.00 41.00,77.34 64.00,64.00\" fill=\"#ffb073\"/><polygon points=\"14.00,93.00 14.00,35.00 41.00,50.66 41.00,77.34\" fill=\"#dd4814\"/><polygon points=\"41.00,77.34 41.00,50.66 64.00,64.00\" fill=\"#ffd0a3\"/><polygon points=\"14.00,35.00 35.00,14.00 50.66,41.00 41.00,50.66\" fill=\"#ffb073\"/><polygon points=\"41.00,50.66 50.66,41.00 64.00,64.00\" fill=\"#ff8d4b\"/></svg>",CSS:"/* All page rules are companion-owned or opt-in attributes on exact native nodes. */\n[data-rc-owned]{--rc-bg:var(--color-neutral-background,#fff);--rc-surface:var(--color-neutral-background-weak,#f4f6f7);--rc-text:var(--color-neutral-content-strong,#182126);--rc-muted:var(--color-neutral-content,#4e606a);--rc-line:#71828c;--rc-blue:#174c99;color:var(--rc-text);background:var(--rc-bg);font:400 var(--rc-ui-font,12px)/1.5 \"Segoe UI\",system-ui,sans-serif;box-sizing:border-box;letter-spacing:normal;overflow-wrap:anywhere;color-scheme:light dark}\n@media(prefers-color-scheme:dark){[data-rc-owned]{--rc-bg:var(--color-neutral-background,#0e1113);--rc-surface:var(--color-neutral-background-weak,#181c1f);--rc-text:var(--color-neutral-content-strong,#edf1f3);--rc-muted:var(--color-neutral-content,#b4c1c8);--rc-blue:#90baff}}\n[data-rc-owned] *{box-sizing:border-box}\n[data-rc-owned] :is(button,input,select,textarea){font:inherit;max-width:100%;min-width:0;margin:0;color:inherit;background:var(--rc-surface);border:1px solid var(--rc-line);border-radius:6px;padding:5px 8px;min-height:32px;letter-spacing:normal}\n[data-rc-owned] button{cursor:pointer}\n[data-rc-owned] button:disabled{opacity:.6;cursor:default}\n[data-rc-owned] :is(button,a,input,select,textarea,summary):focus-visible,[data-rc-selected]{outline:2px solid var(--rc-blue,#1768b5)!important;outline-offset:2px}\n[data-rc-owned] ::selection{background:#203c61;color:#edf1f3}\n[data-rc-owned] a{color:var(--rc-blue);text-decoration:underline;text-underline-offset:2px}\n.rc-tools{position:relative;z-index:1;display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:5px 0;border-block:1px solid var(--rc-line);margin:5px 0}\n.rc-tools small{color:var(--rc-muted)}\n[data-rc-treatment=\"dim\"]>:not([data-rc-owned]){opacity:.45}\n[data-rc-treatment=\"blur\"]>:not([data-rc-owned]){filter:blur(6px);pointer-events:none;user-select:none}\n[data-rc-treatment=\"hide\"]>:not([data-rc-owned]){display:none!important}\n[data-rc-collapsed]>:not([data-rc-owned]){display:none!important}\n[data-rc-read] [slot=\"comment\"]{opacity:.78}\n[data-rc-post-read-hidden]{display:none!important}\n[data-rc-post-read]:not([data-rc-post-read-hidden])>[slot=\"title\"]{opacity:.75}\n[data-rc-reading-font] :is([slot=\"title\"],[slot=\"comment\"],[slot=\"text-body\"]){font-family:var(--rc-reading-font)!important}\n[data-rc-reading-line] :is([slot=\"comment\"],[slot=\"text-body\"]){line-height:var(--rc-line-height)!important}\n[data-rc-reading-gap] :is([slot=\"comment\"],[slot=\"text-body\"]) p{margin-block:var(--rc-paragraph-gap)!important}\n[data-rc-search-match] [slot=\"comment\"]{outline:2px solid var(--rc-blue,#174c99);outline-offset:2px}\n.rc-reading-controls{display:grid;gap:8px;margin-block:8px}\n.rc-library-entry{border-bottom:1px solid var(--rc-line);padding-block:12px}\n.rc-library-entry button{margin:4px 4px 0 0}\n.rc-popover :is(input,textarea,select){width:100%}\n.rc-popover[data-rc-owned] :is(input,select,button){min-height:44px}\n.rc-popover.rc-reading-panel{left:50%;translate:-50% 0;z-index:2147483647}\n.rc-reading-panel :is(input,textarea)::placeholder{color:var(--rc-muted);opacity:1}\n[data-rc-density=\"compact\"]{padding-block:8px!important}\n[data-rc-density=\"mini\"]{padding-block:5px!important}\n[data-rc-font]{font-size:var(--rc-content-font,14px)!important}\n[data-rc-font] :is([slot=\"comment\"],[slot=\"text-body\"]){font-size:var(--rc-content-font,14px)!important}\n[data-rc-negative] [slot=\"comment\"]{opacity:.55}\n/* At most four columns, each at least 300px: four on a wide desktop, two on a laptop or tablet, one on a phone. */\n[data-rc-view-container=\"grid\"]{position:relative;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(280px,calc((100% - 36px) / 4))),1fr));grid-auto-rows:4px;gap:0 12px;align-items:start}\n[data-rc-view-container=\"grid\"]>[data-rc-view-wrapper]{grid-row-end:span var(--rc-grid-span,60)}\n[data-rc-view-container=\"grid\"]>[data-rc-view-aux]{position:absolute!important;inset:auto 0 0}\n[data-rc-view-container=\"grid\"] [data-rc-view=\"grid\"]{margin-block:0!important}\n[data-rc-view-container=\"grid\"]>hr{display:none!important}\n[data-rc-view-wrapper]{min-width:0;max-width:100%}\n[data-rc-view=\"cards\"],[data-rc-view=\"grid\"]{display:block!important;border:1px solid var(--color-neutral-border,#71828c)!important;border-radius:8px!important;padding:14px!important;margin-block:10px!important;min-width:0;max-width:100%;overflow-wrap:anywhere}\n[data-rc-view=\"compact\"]{display:block!important;padding:4px 6px!important;margin-block:0!important;border-bottom:1px solid var(--color-neutral-border,#71828c)!important}\n/* Native compact ads keep their own inner column; the frame adds no second inset. */\nshreddit-ad-post[data-rc-view=\"compact\"]{padding-inline:0!important}\n[data-rc-view=\"compact\"] [slot=\"title\"]{font-size:16px;line-height:1.25;margin-block:2px}\n[data-rc-view=\"compact\"] [slot=\"text-body\"]{line-height:1.4;margin-block:3px;max-height:2.8em;overflow:hidden}[data-rc-view=\"compact\"] [slot=\"text-body\"] .feed-card-text-preview{line-height:inherit!important;-webkit-line-clamp:2!important;line-clamp:2}\n[data-rc-view=\"compact\"] .rc-tools{padding:0;border:0;margin:3px 0}\n[data-rc-compact-flat]{display:flow-root!important}\n.rc-compact-actions{min-width:0;max-width:100%}\n.rc-compact-actions summary{font:inherit;color:inherit;background:var(--rc-surface);border:1px solid var(--rc-line);border-radius:6px;padding:5px 8px;min-height:32px;max-width:100%;letter-spacing:normal;cursor:pointer;width:fit-content}\n.rc-action-items{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px}\n.rc-tools[data-rc-feed-actions]{display:inline-flex;order:-1!important;flex:0 1 auto;align-self:flex-start;vertical-align:middle;max-width:100%;padding:0;border:0;margin:0 4px 0 0}\n[data-rc-header-row]{position:relative;z-index:1}\n[data-rc-header-row]>.rc-tools[data-rc-header-actions]{position:absolute!important;top:0;right:0}\n.rc-tools[data-rc-header-actions],[data-rc-compact-flat]>.rc-tools[data-rc-header-actions]{display:flex;flex:0 0 auto;width:fit-content;order:initial!important;align-self:center;margin:0 0 0 auto!important;padding:0!important;border:0!important;pointer-events:auto}\n.rc-tools[data-rc-header-actions],.rc-tools[data-rc-header-actions]>details{background:transparent!important}\n.rc-tools[data-rc-header-actions]>details{display:block;padding:0!important;margin:0!important;border:0!important;border-radius:0}\n.rc-tools[data-rc-header-actions] summary{display:flex;align-items:center;justify-content:center;list-style:none;width:var(--rc-native-action-size,32px);min-width:var(--rc-native-action-size,32px);height:var(--rc-native-action-size,32px);min-height:0!important;margin:0!important;padding:0;border:0;background:var(--rc-native-action-bg,transparent);color:inherit;border-radius:8px;cursor:pointer}\n.rc-tools[data-rc-header-actions] summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}\n.rc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}\n.rc-tools[data-rc-header-actions] summary::-webkit-details-marker{display:none}\n.rc-tools[data-rc-header-actions] summary:focus-visible{outline-offset:-2px}\n.rc-tools[data-rc-header-actions] .rc-action-items{position:fixed;inset:auto;margin:0;padding:4px;z-index:2147483645;max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;background:var(--rc-bg);color:var(--rc-text);border:1px solid var(--color-neutral-border-weak,var(--rc-line));border-radius:8px;box-shadow:0 4px 8px #0000001a,0 6px 12px #00000040;font:400 var(--rc-ui-font,12px)/1.5 \"Segoe UI\",system-ui,sans-serif}\n.rc-tools[data-rc-header-actions] .rc-action-items:popover-open{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}\n/* Native menu rows: full-width, left-aligned, tinted only on hover or press. */\n.rc-tools[data-rc-header-actions] .rc-action-items :is(button,a){display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:5px;background:transparent;color:inherit;text-align:start;text-decoration:none;font-size:14px;line-height:20px}\n.rc-tools[data-rc-header-actions] .rc-action-items :is(button,a):is(:hover,:active){background:var(--color-neutral-background-hover,var(--rc-surface))}\n.rc-tools[data-rc-header-actions] .rc-action-items small{display:block;padding:6px 12px 2px;font-size:12px}\n[data-rc-view=\"compact\"][data-rc-compact-preview]:not([data-rc-compact-media-open])>[slot=\"post-media-container\"]:not([hidden]){display:none!important}\n/* Reddit's overflow menu opens from the credit bar; keep it above the preview and footer icon, which sit above the card link. */\n[data-rc-view=\"compact\"]>[slot=\"credit-bar\"]{position:relative;z-index:2}\n.rc-compact-preview{position:relative;z-index:1;display:block;width:104px;height:78px;padding:0;overflow:hidden;cursor:pointer;border:1px solid var(--rc-line);border-radius:6px}\n.rc-compact-preview img{width:100%;height:100%;object-fit:cover}\n.rc-compact-preview>span{display:none}\n[data-rc-compact-flat]>.rc-compact-preview,[data-rc-compact-flat]>[slot=\"thumbnail\"]{float:left;margin:0 8px 4px 0}\n[data-rc-compact-flat]:where(:not([data-rc-treatment=\"hide\"]):not([data-rc-collapsed]))>[slot=\"thumbnail\"]:not([hidden]):not(.hidden){display:block!important;width:104px;max-height:78px;overflow:hidden}\n[data-rc-compact-flat][data-rc-compact-has-thumb]>:is([slot=\"credit-bar\"],[slot=\"title\"],[slot=\"text-body\"]){margin-left:112px!important}\n[data-rc-compact-flat]>[slot=\"credit-bar\"]{font-size:12px;line-height:16px;margin-block:0}\n[data-rc-compact-flat]>[slot=\"title\"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}\n[data-rc-compact-flat]>:is([slot=\"post-flair\"],[slot=\"awards\"]){display:none}\n[data-rc-compact-flat]>.rc-tools{display:inline-flex;vertical-align:middle}\n[data-rc-compact-native-layout]>[slot=\"thumbnail\"]>:first-child,[data-rc-compact-native-layout]>[slot=\"thumbnail\"] [slot=\"thumbnail\"]{width:80px!important;max-width:80px!important;height:60px!important;max-height:60px!important;overflow:hidden}\n[data-rc-compact-native-layout]>[slot=\"thumbnail\"] :is(img,video){width:100%;height:100%;object-fit:cover}\n[data-rc-compact-flat]>[slot=\"post-media-container\"]{clear:both}\n@media(pointer:coarse){.rc-compact-actions summary,[data-rc-view=\"compact\"] .rc-tools button{min-height:44px}}\n@media(pointer:coarse){.rc-tools[data-rc-feed-actions] button{min-height:44px}}\n/* Keep native thumbnails compact; only full media owns uncapped height. Native aspect frames already letterbox the whole image. */\n[data-rc-view]:where(:not([data-rc-treatment=\"hide\"]):not([data-rc-collapsed])) [slot=\"post-media-container\"]:not([hidden]):not(.hidden):not(:has(gallery-carousel,faceplate-carousel)):where(:not(:has([data-aspect-ratio-container]))){display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible}\n[data-rc-view] [slot=\"expando-content\"]{width:100%;max-width:100%;max-height:none;overflow:visible}\n[data-rc-view] :is([slot=\"post-media-container\"],[slot=\"expando-content\"]) :is(img,video):not(:is(gallery-carousel,faceplate-carousel) *):where(:not([data-aspect-ratio-container] *)){display:block;max-width:100%!important;max-height:none!important;height:auto!important;object-fit:contain}\n[data-rc-view] :is([slot=\"post-media-container\"],[slot=\"expando-content\"]) :is(iframe,object,embed){max-width:100%!important;box-sizing:border-box}\n[data-rc-view] [data-rc-owned]{order:10}\n[data-rc-select]{user-select:text!important}\n[data-rc-expand] [slot=\"text-body\"]{max-height:none!important;-webkit-line-clamp:unset!important}\n[data-rc-hover]:hover{background:var(--color-neutral-background-hover,#e8edef)}\n[data-rc-hide-author] [slot=\"authorName\"],[data-rc-hide-flair] [slot=\"post-flair\"],[data-rc-hide-awards] [slot=\"awards\"],[data-rc-hide-save] [data-testid=\"save-button\"],[data-rc-profile-simple] :is([data-testid=\"profile-trophy-case\"],[data-testid=\"profile-achievements\"]){display:none!important}\n[data-rc-awards-collapsed] [slot=\"awards\"]{max-height:24px;overflow:auto}\n[data-rc-sidebar-hidden],[data-rc-secondary-hidden]{display:none!important}\n[data-rc-layout]{width:min(100%,var(--rc-width,800px))!important;max-width:100%!important;margin-inline:auto!important;translate:var(--rc-offset,0px) 0}\n.rc-pagebar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 0;margin:4px 0;position:sticky;top:var(--rc-sticky-top,0px);z-index:10;border-bottom:1px solid var(--rc-line)}\n.rc-pagebar[data-rc-page-type=\"feed\"]{position:static;z-index:auto}\n.rc-pagebar[data-rc-page-type=\"comments\"]{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:thin;scroll-padding-inline:4px}\n.rc-pagebar[data-rc-page-type=\"comments\"]>*{flex:0 0 auto;margin:0}\n.rc-pagebar:empty{display:none}\n.rc-pagebar [data-rc-icon]{display:inline-flex;align-items:center;justify-content:center;width:32px;padding:0!important}\n.rc-pagebar .rc-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.rc-pagebar [data-rc-icon=\"up\"] .rc-icon{rotate:180deg}\n.rc-pagebar[data-rc-inline][data-rc-page-type=\"comments\"]{flex:0 1 auto;flex-wrap:wrap;overflow:visible}\n.rc-pagebar [data-rc-bar-menu]{margin:0!important}\n.rc-pagebar [data-rc-bar-menu] summary{width:32px;min-width:32px;height:32px}\n/* Inside Reddit's sort row the controls read as native plain buttons: no strip, no box, same 32px rhythm. */\n[data-rc-sort-row]{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}\n.rc-pagebar[data-rc-inline]{flex:1 1 auto;position:static;z-index:auto;margin:0;padding:0;border:0;gap:2px;background:transparent;color:var(--color-neutral-content-weak,var(--rc-muted));font-size:12px;font-weight:600}\n.rc-pagebar[data-rc-inline] :is(button,select,a){height:32px;min-height:0;margin:0;padding:0 10px;border:0;border-radius:8px;background:transparent;color:inherit;font-weight:inherit;line-height:32px;text-decoration:none}\n.rc-pagebar[data-rc-inline] a{display:inline-block}\n.rc-pagebar[data-rc-inline] :is(button,select,a):hover{background:var(--color-neutral-background-hover,var(--rc-surface))}\n.rc-pagebar label{display:flex;align-items:center;gap:6px}\n.rc-back-top{position:fixed;right:16px;bottom:80px;z-index:20;border:1px solid var(--rc-line);border-radius:6px;padding:7px 10px;min-height:34px;cursor:pointer}\n.rc-back-top[hidden]{display:none}\n/* Right rail handle: mirrors Reddit's left navigation collapse control; the arrow points the way the rail will move. */\n[data-rc-fill]{grid-template-columns:minmax(0,1fr)!important;box-sizing:border-box!important;padding-inline-end:40px!important}\n.rc-rail-handle{position:fixed;z-index:20;display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--rc-text);background:var(--rc-bg);border:1px solid var(--color-neutral-border-weak,var(--rc-line));border-radius:8px;overflow:visible;cursor:pointer;touch-action:manipulation}\n.rc-rail-handle::before{content:\"\";position:absolute;inset:-6px}\n/* The rail edge line, like the line under Reddit's left navigation button: from the header down, broken where the handle sits. */\n.rc-rail-handle::after{content:\"\";position:absolute;z-index:-1;top:-17px;left:calc(50% - .5px);width:1px;height:100vh;pointer-events:none;background:linear-gradient(var(--color-neutral-border,var(--rc-line)) 0 16px,transparent 16px 48px,var(--color-neutral-border,var(--rc-line)) 48px)}\n.rc-rail-handle:hover{background:var(--rc-surface)}\n.rc-rail-handle:focus-visible{outline:2px solid var(--rc-blue);outline-offset:2px}\n.rc-rail-handle .rc-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;rotate:90deg}\n.rc-rail-handle[data-rc-open=\"1\"] .rc-icon{rotate:-90deg}\n.rc-popover{position:fixed;z-index:2147483646;inset:12px auto auto 12px;max-width:calc(100vw - 24px);width:350px;max-height:calc(100dvh - 24px);overflow:auto;padding:14px;border:1px solid var(--color-neutral-border-weak,var(--rc-line));border-radius:8px;box-shadow:0 4px 8px #0000001a,0 6px 12px #00000040}\n.rc-popover[data-rc-anchored]{position:absolute;inset:auto;translate:none;max-height:none}\n.rc-popover label{display:grid;gap:4px;margin-block:8px}\n.rc-popover h2{font-size:14px;font-weight:600;margin:0 0 8px;padding-inline-end:64px;min-height:24px}\n.rc-popover>h2+button{position:absolute;top:8px;right:8px;height:32px;min-height:32px!important;padding:0 10px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:12px;font-weight:600}\n.rc-popover>h2+button:hover{background:var(--color-neutral-background-hover,var(--rc-surface))}\n.rc-popover p{margin:8px 0;white-space:pre-wrap}\n.rc-media{position:fixed;inset:0;padding:12px;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#000c;color:#edf1f3}\n.rc-media-box{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:#181c1f;border-radius:8px;padding:12px}\n.rc-media-stage{overflow:auto;max-height:calc(100dvh - 140px);max-width:100%}\n.rc-media img{display:block;max-width:100%;max-height:calc(100dvh - 150px);object-fit:contain}\n.rc-media-toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}\n.rc-media button{background:#20272b;color:#edf1f3}\n.rc-error{color:#a51e22}\n@media(prefers-color-scheme:dark){.rc-error{color:#ffaaa6}}\n@media(max-width:600px){[data-rc-layout]{translate:0 0}.rc-pagebar{margin:4px 0}.rc-tools{gap:3px}}\n@media(pointer:coarse){[data-rc-owned] :is(button,input,select){min-height:36px}.rc-tools[data-rc-header-actions] .rc-action-items :is(button,a){min-height:44px}}\n/* Subtle motion: one short exponential ease-out per change, interruptible, and absent under reduced motion. */\n@media(prefers-reduced-motion:no-preference){\n.rc-rail-handle .rc-icon{transition:rotate .18s cubic-bezier(.16,1,.3,1)}\n.rc-tools[data-rc-header-actions] .rc-action-items{transition:opacity .14s cubic-bezier(.16,1,.3,1),translate .14s cubic-bezier(.16,1,.3,1)}\n@starting-style{.rc-tools[data-rc-header-actions] .rc-action-items:popover-open{opacity:0;translate:0 -4px}}\n[data-rc-compact-media-open]>[slot=\"post-media-container\"]{transition:opacity .18s cubic-bezier(.16,1,.3,1),translate .18s cubic-bezier(.16,1,.3,1)}\n@starting-style{[data-rc-compact-media-open]>[slot=\"post-media-container\"]{opacity:0;translate:0 -6px}}\n}\n@media(prefers-reduced-motion:reduce){[data-rc-owned],[data-rc-owned] *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}\n\n.rc-pagebar[data-rc-inline][data-rc-page-type=\"comments\"] select{field-sizing:content}\n\n[data-rc-new-body]{box-shadow:inset 2px 0 0 var(--rc-blue,#1768b5);padding-inline-start:8px}\n.rc-person{display:inline-block;flex:0 0 auto;margin-inline-start:6px;padding:0 6px;border-radius:4px;background:var(--color-neutral-background-hover,var(--rc-surface));color:var(--color-neutral-content-weak,inherit);font-size:12px;font-weight:400;line-height:18px;white-space:nowrap;max-width:24ch;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}\n.rc-float-nav{position:fixed;right:16px;bottom:122px;z-index:20;display:flex;flex-direction:column;gap:6px}\n.rc-float-nav[data-rc-lone]{bottom:80px}\n.rc-float-nav[hidden]{display:none}\n.rc-float-nav button{display:flex;align-items:center;justify-content:center;width:40px;height:34px;padding:0;border:1px solid var(--rc-line);border-radius:6px;background:var(--rc-bg);color:var(--rc-text);cursor:pointer}\n.rc-float-nav .rc-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.rc-float-nav [data-rc-icon=\"up\"] .rc-icon{rotate:180deg}\n.rc-media video{display:block;max-width:100%;max-height:calc(100dvh - 150px);background:#000}\n.rc-media iframe{display:block;border:0;width:min(960px,calc(100vw - 48px));aspect-ratio:16/9;max-height:calc(100dvh - 150px);background:#000}\n.rc-media button[hidden]{display:none}\n.rc-media button:disabled{opacity:.45}\n/* Reddit's hover cards (fixed, z-index 1) live inside the post; lift the post in use above Thread's layers in later posts (max 2) but under Reddit's fixed header (4). A hovered feed card wins over a focused one, and the post's own tools and compact preview drop under its card. */\nshreddit-post:has(faceplate-hovercard:is(:hover,:focus-within)){position:relative;z-index:3}\nhtml:has(shreddit-post faceplate-hovercard:hover) shreddit-post:has(faceplate-hovercard:focus-within):not(:has(faceplate-hovercard:hover)){z-index:auto}\nshreddit-post:has(faceplate-hovercard:is(:hover,:focus-within)) :is(.rc-tools,.rc-compact-preview){z-index:0}\n/* The rail's full-height edge line sits above Reddit's sticky sidebar and would cross its hover cards; hide just the line while a card is in use. The handle and nav buttons stay usable. */\nhtml:has(faceplate-hovercard:is(:hover,:focus-within)) .rc-rail-handle::after{visibility:hidden}\n"};
+const RC={VERSION:"0.7.0",NOTES:["Drag the menu's left edge to set its width; double-click the edge, or choose a Menu Size, to go back.","Larger switches on touch screens, and text fields no longer make iPad zoom in.","Update cards stay open while you use them, and their title says which card it is.","Built on Core 3.19.0."],GEM:"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Thread orange Asscher gem\"><polygon points=\"35.00,14.00 93.00,14.00 77.34,41.00 50.66,41.00\" fill=\"#ffd0a3\"/><polygon points=\"50.66,41.00 77.34,41.00 64.00,64.00\" fill=\"#ff7636\"/><polygon points=\"93.00,14.00 114.00,35.00 87.00,50.66 77.34,41.00\" fill=\"#ff8d4b\"/><polygon points=\"77.34,41.00 87.00,50.66 64.00,64.00\" fill=\"#ff4500\"/><polygon points=\"114.00,35.00 114.00,93.00 87.00,77.34 87.00,50.66\" fill=\"#ff7636\"/><polygon points=\"87.00,50.66 87.00,77.34 64.00,64.00\" fill=\"#c6350d\"/><polygon points=\"114.00,93.00 93.00,114.00 77.34,87.00 87.00,77.34\" fill=\"#ff4500\"/><polygon points=\"87.00,77.34 77.34,87.00 64.00,64.00\" fill=\"#a82d0d\"/><polygon points=\"93.00,114.00 35.00,114.00 50.66,87.00 77.34,87.00\" fill=\"#c6350d\"/><polygon points=\"77.34,87.00 50.66,87.00 64.00,64.00\" fill=\"#dd4814\"/><polygon points=\"35.00,114.00 14.00,93.00 41.00,77.34 50.66,87.00\" fill=\"#a82d0d\"/><polygon points=\"50.66,87.00 41.00,77.34 64.00,64.00\" fill=\"#ffb073\"/><polygon points=\"14.00,93.00 14.00,35.00 41.00,50.66 41.00,77.34\" fill=\"#dd4814\"/><polygon points=\"41.00,77.34 41.00,50.66 64.00,64.00\" fill=\"#ffd0a3\"/><polygon points=\"14.00,35.00 35.00,14.00 50.66,41.00 41.00,50.66\" fill=\"#ffb073\"/><polygon points=\"41.00,50.66 50.66,41.00 64.00,64.00\" fill=\"#ff8d4b\"/></svg>",CSS:"/* All page rules are companion-owned or opt-in attributes on exact native nodes. */\n[data-rc-owned]{--rc-bg:var(--color-neutral-background,#fff);--rc-surface:var(--color-neutral-background-weak,#f4f6f7);--rc-text:var(--color-neutral-content-strong,#182126);--rc-muted:var(--color-neutral-content,#4e606a);--rc-line:#71828c;--rc-blue:#174c99;color:var(--rc-text);background:var(--rc-bg);font:400 var(--rc-ui-font,12px)/1.5 \"Segoe UI\",system-ui,sans-serif;box-sizing:border-box;letter-spacing:normal;overflow-wrap:anywhere;color-scheme:light dark}\n@media(prefers-color-scheme:dark){[data-rc-owned]{--rc-bg:var(--color-neutral-background,#0e1113);--rc-surface:var(--color-neutral-background-weak,#181c1f);--rc-text:var(--color-neutral-content-strong,#edf1f3);--rc-muted:var(--color-neutral-content,#b4c1c8);--rc-blue:#90baff}}\n[data-rc-owned] *{box-sizing:border-box}\n[data-rc-owned] :is(button,input,select,textarea){font:inherit;max-width:100%;min-width:0;margin:0;color:inherit;background:var(--rc-surface);border:1px solid var(--rc-line);border-radius:6px;padding:5px 8px;min-height:32px;letter-spacing:normal}\n[data-rc-owned] button{cursor:pointer}\n[data-rc-owned] button:disabled{opacity:.6;cursor:default}\n[data-rc-owned] :is(button,a,input,select,textarea,summary):focus-visible,[data-rc-selected]{outline:2px solid var(--rc-blue,#1768b5)!important;outline-offset:2px}\n[data-rc-owned] ::selection{background:#203c61;color:#edf1f3}\n[data-rc-owned] a{color:var(--rc-blue);text-decoration:underline;text-underline-offset:2px}\n.rc-tools{position:relative;z-index:1;display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:5px 0;border-block:1px solid var(--rc-line);margin:5px 0}\n.rc-tools small{color:var(--rc-muted)}\n[data-rc-treatment=\"dim\"]>:not([data-rc-owned]){opacity:.45}\n[data-rc-treatment=\"blur\"]>:not([data-rc-owned]){filter:blur(6px);pointer-events:none;user-select:none}\n[data-rc-treatment=\"hide\"]>:not([data-rc-owned]){display:none!important}\n[data-rc-collapsed]>:not([data-rc-owned]){display:none!important}\n[data-rc-read] [slot=\"comment\"]{opacity:.78}\n[data-rc-post-read-hidden]{display:none!important}\n[data-rc-post-read]:not([data-rc-post-read-hidden])>[slot=\"title\"]{opacity:.75}\n[data-rc-reading-font] :is([slot=\"title\"],[slot=\"comment\"],[slot=\"text-body\"]){font-family:var(--rc-reading-font)!important}\n[data-rc-reading-line] :is([slot=\"comment\"],[slot=\"text-body\"]){line-height:var(--rc-line-height)!important}\n[data-rc-reading-gap] :is([slot=\"comment\"],[slot=\"text-body\"]) p{margin-block:var(--rc-paragraph-gap)!important}\n[data-rc-search-match] [slot=\"comment\"]{outline:2px solid var(--rc-blue,#174c99);outline-offset:2px}\n.rc-reading-controls{display:grid;gap:8px;margin-block:8px}\n.rc-library-entry{border-bottom:1px solid var(--rc-line);padding-block:12px}\n.rc-library-entry button{margin:4px 4px 0 0}\n.rc-popover :is(input,textarea,select){width:100%}\n.rc-popover[data-rc-owned] :is(input,select,button){min-height:44px}\n.rc-popover.rc-reading-panel{left:50%;translate:-50% 0;z-index:2147483647}\n.rc-reading-panel :is(input,textarea)::placeholder{color:var(--rc-muted);opacity:1}\n[data-rc-density=\"compact\"]{padding-block:8px!important}\n[data-rc-density=\"mini\"]{padding-block:5px!important}\n[data-rc-font]{font-size:var(--rc-content-font,14px)!important}\n[data-rc-font] :is([slot=\"comment\"],[slot=\"text-body\"]){font-size:var(--rc-content-font,14px)!important}\n[data-rc-negative] [slot=\"comment\"]{opacity:.55}\n/* At most four columns, each at least 300px: four on a wide desktop, two on a laptop or tablet, one on a phone. */\n[data-rc-view-container=\"grid\"]{position:relative;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(280px,calc((100% - 36px) / 4))),1fr));grid-auto-rows:4px;gap:0 12px;align-items:start}\n[data-rc-view-container=\"grid\"]>[data-rc-view-wrapper]{grid-row-end:span var(--rc-grid-span,60)}\n[data-rc-view-container=\"grid\"]>[data-rc-view-aux]{position:absolute!important;inset:auto 0 0}\n[data-rc-view-container=\"grid\"] [data-rc-view=\"grid\"]{margin-block:0!important}\n[data-rc-view-container=\"grid\"]>hr{display:none!important}\n[data-rc-view-wrapper]{min-width:0;max-width:100%}\n[data-rc-view=\"cards\"],[data-rc-view=\"grid\"]{display:block!important;border:1px solid var(--color-neutral-border,#71828c)!important;border-radius:8px!important;padding:14px!important;margin-block:10px!important;min-width:0;max-width:100%;overflow-wrap:anywhere}\n[data-rc-view=\"compact\"]{display:block!important;padding:4px 6px!important;margin-block:0!important;border-bottom:1px solid var(--color-neutral-border,#71828c)!important}\n/* Native compact ads keep their own inner column; the frame adds no second inset. */\nshreddit-ad-post[data-rc-view=\"compact\"]{padding-inline:0!important}\n[data-rc-view=\"compact\"] [slot=\"title\"]{font-size:16px;line-height:1.25;margin-block:2px}\n[data-rc-view=\"compact\"] [slot=\"text-body\"]{line-height:1.4;margin-block:3px;max-height:2.8em;overflow:hidden}[data-rc-view=\"compact\"] [slot=\"text-body\"] .feed-card-text-preview{line-height:inherit!important;-webkit-line-clamp:2!important;line-clamp:2}\n[data-rc-view=\"compact\"] .rc-tools{padding:0;border:0;margin:3px 0}\n[data-rc-compact-flat]{display:flow-root!important}\n.rc-compact-actions{min-width:0;max-width:100%}\n.rc-compact-actions summary{font:inherit;color:inherit;background:var(--rc-surface);border:1px solid var(--rc-line);border-radius:6px;padding:5px 8px;min-height:32px;max-width:100%;letter-spacing:normal;cursor:pointer;width:fit-content}\n.rc-action-items{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px}\n.rc-tools[data-rc-feed-actions]{display:inline-flex;order:-1!important;flex:0 1 auto;align-self:flex-start;vertical-align:middle;max-width:100%;padding:0;border:0;margin:0 4px 0 0}\n[data-rc-header-row]{position:relative;z-index:1}\n[data-rc-header-row]>.rc-tools[data-rc-header-actions]{position:absolute!important;top:0;right:0}\n.rc-tools[data-rc-header-actions],[data-rc-compact-flat]>.rc-tools[data-rc-header-actions]{display:flex;flex:0 0 auto;width:fit-content;order:initial!important;align-self:center;margin:0 0 0 auto!important;padding:0!important;border:0!important;pointer-events:auto}\n.rc-tools[data-rc-header-actions],.rc-tools[data-rc-header-actions]>details{background:transparent!important}\n.rc-tools[data-rc-header-actions]>details{display:block;padding:0!important;margin:0!important;border:0!important;border-radius:0}\n.rc-tools[data-rc-header-actions] summary{display:flex;align-items:center;justify-content:center;list-style:none;width:var(--rc-native-action-size,32px);min-width:var(--rc-native-action-size,32px);height:var(--rc-native-action-size,32px);min-height:0!important;margin:0!important;padding:0;border:0;background:var(--rc-native-action-bg,transparent);color:inherit;border-radius:8px;cursor:pointer}\n.rc-tools[data-rc-header-actions] summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}\n.rc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}\n.rc-tools[data-rc-header-actions] summary::-webkit-details-marker{display:none}\n.rc-tools[data-rc-header-actions] summary:focus-visible{outline-offset:-2px}\n.rc-tools[data-rc-header-actions] .rc-action-items{position:fixed;inset:auto;margin:0;padding:4px;z-index:2147483645;max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;background:var(--rc-bg);color:var(--rc-text);border:1px solid var(--color-neutral-border-weak,var(--rc-line));border-radius:8px;box-shadow:0 4px 8px #0000001a,0 6px 12px #00000040;font:400 var(--rc-ui-font,12px)/1.5 \"Segoe UI\",system-ui,sans-serif}\n.rc-tools[data-rc-header-actions] .rc-action-items:popover-open{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}\n/* Native menu rows: full-width, left-aligned, tinted only on hover or press. */\n.rc-tools[data-rc-header-actions] .rc-action-items :is(button,a){display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:5px;background:transparent;color:inherit;text-align:start;text-decoration:none;font-size:14px;line-height:20px}\n.rc-tools[data-rc-header-actions] .rc-action-items :is(button,a):is(:hover,:active){background:var(--color-neutral-background-hover,var(--rc-surface))}\n.rc-tools[data-rc-header-actions] .rc-action-items small{display:block;padding:6px 12px 2px;font-size:12px}\n[data-rc-view=\"compact\"][data-rc-compact-preview]:not([data-rc-compact-media-open])>[slot=\"post-media-container\"]:not([hidden]){display:none!important}\n/* Reddit's overflow menu opens from the credit bar; keep it above the preview and footer icon, which sit above the card link. */\n[data-rc-view=\"compact\"]>[slot=\"credit-bar\"]{position:relative;z-index:2}\n.rc-compact-preview{position:relative;z-index:1;display:block;width:104px;height:78px;padding:0;overflow:hidden;cursor:pointer;border:1px solid var(--rc-line);border-radius:6px}\n.rc-compact-preview img{width:100%;height:100%;object-fit:cover}\n.rc-compact-preview>span{display:none}\n[data-rc-compact-flat]>.rc-compact-preview,[data-rc-compact-flat]>[slot=\"thumbnail\"]{float:left;margin:0 8px 4px 0}\n[data-rc-compact-flat]:where(:not([data-rc-treatment=\"hide\"]):not([data-rc-collapsed]))>[slot=\"thumbnail\"]:not([hidden]):not(.hidden){display:block!important;width:104px;max-height:78px;overflow:hidden}\n[data-rc-compact-flat][data-rc-compact-has-thumb]>:is([slot=\"credit-bar\"],[slot=\"title\"],[slot=\"text-body\"]){margin-left:112px!important}\n[data-rc-compact-flat]>[slot=\"credit-bar\"]{font-size:12px;line-height:16px;margin-block:0}\n[data-rc-compact-flat]>[slot=\"title\"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}\n[data-rc-compact-flat]>:is([slot=\"post-flair\"],[slot=\"awards\"]){display:none}\n[data-rc-compact-flat]>.rc-tools{display:inline-flex;vertical-align:middle}\n[data-rc-compact-native-layout]>[slot=\"thumbnail\"]>:first-child,[data-rc-compact-native-layout]>[slot=\"thumbnail\"] [slot=\"thumbnail\"]{width:80px!important;max-width:80px!important;height:60px!important;max-height:60px!important;overflow:hidden}\n[data-rc-compact-native-layout]>[slot=\"thumbnail\"] :is(img,video){width:100%;height:100%;object-fit:cover}\n[data-rc-compact-flat]>[slot=\"post-media-container\"]{clear:both}\n@media(pointer:coarse){.rc-compact-actions summary,[data-rc-view=\"compact\"] .rc-tools button{min-height:44px}}\n@media(pointer:coarse){.rc-tools[data-rc-feed-actions] button{min-height:44px}}\n/* Keep native thumbnails compact; only full media owns uncapped height. Native aspect frames already letterbox the whole image. */\n[data-rc-view]:where(:not([data-rc-treatment=\"hide\"]):not([data-rc-collapsed])) [slot=\"post-media-container\"]:not([hidden]):not(.hidden):not(:has(gallery-carousel,faceplate-carousel)):where(:not(:has([data-aspect-ratio-container]))){display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible}\n[data-rc-view] [slot=\"expando-content\"]{width:100%;max-width:100%;max-height:none;overflow:visible}\n[data-rc-view] :is([slot=\"post-media-container\"],[slot=\"expando-content\"]) :is(img,video):not(:is(gallery-carousel,faceplate-carousel) *):where(:not([data-aspect-ratio-container] *)){display:block;max-width:100%!important;max-height:none!important;height:auto!important;object-fit:contain}\n[data-rc-view] :is([slot=\"post-media-container\"],[slot=\"expando-content\"]) :is(iframe,object,embed){max-width:100%!important;box-sizing:border-box}\n[data-rc-view] [data-rc-owned]{order:10}\n[data-rc-select]{user-select:text!important}\n[data-rc-expand] [slot=\"text-body\"]{max-height:none!important;-webkit-line-clamp:unset!important}\n[data-rc-hover]:hover{background:var(--color-neutral-background-hover,#e8edef)}\n[data-rc-hide-author] [slot=\"authorName\"],[data-rc-hide-flair] [slot=\"post-flair\"],[data-rc-hide-awards] [slot=\"awards\"],[data-rc-hide-save] [data-testid=\"save-button\"],[data-rc-profile-simple] :is([data-testid=\"profile-trophy-case\"],[data-testid=\"profile-achievements\"]){display:none!important}\n[data-rc-awards-collapsed] [slot=\"awards\"]{max-height:24px;overflow:auto}\n[data-rc-sidebar-hidden],[data-rc-secondary-hidden]{display:none!important}\n[data-rc-layout]{width:min(100%,var(--rc-width,800px))!important;max-width:100%!important;margin-inline:auto!important;translate:var(--rc-offset,0px) 0}\n.rc-pagebar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 0;margin:4px 0;position:sticky;top:var(--rc-sticky-top,0px);z-index:10;border-bottom:1px solid var(--rc-line)}\n.rc-pagebar[data-rc-page-type=\"feed\"]{position:static;z-index:auto}\n.rc-pagebar[data-rc-page-type=\"comments\"]{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:thin;scroll-padding-inline:4px}\n.rc-pagebar[data-rc-page-type=\"comments\"]>*{flex:0 0 auto;margin:0}\n.rc-pagebar:empty{display:none}\n.rc-pagebar [data-rc-icon]{display:inline-flex;align-items:center;justify-content:center;width:32px;padding:0!important}\n.rc-pagebar .rc-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.rc-pagebar [data-rc-icon=\"up\"] .rc-icon{rotate:180deg}\n.rc-pagebar[data-rc-inline][data-rc-page-type=\"comments\"]{flex:0 1 auto;flex-wrap:wrap;overflow:visible}\n.rc-pagebar [data-rc-bar-menu]{margin:0!important}\n.rc-pagebar [data-rc-bar-menu] summary{width:32px;min-width:32px;height:32px}\n/* Inside Reddit's sort row the controls read as native plain buttons: no strip, no box, same 32px rhythm. */\n[data-rc-sort-row]{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}\n.rc-pagebar[data-rc-inline]{flex:1 1 auto;position:static;z-index:auto;margin:0;padding:0;border:0;gap:2px;background:transparent;color:var(--color-neutral-content-weak,var(--rc-muted));font-size:12px;font-weight:600}\n.rc-pagebar[data-rc-inline] :is(button,select,a){height:32px;min-height:0;margin:0;padding:0 10px;border:0;border-radius:8px;background:transparent;color:inherit;font-weight:inherit;line-height:32px;text-decoration:none}\n.rc-pagebar[data-rc-inline] a{display:inline-block}\n.rc-pagebar[data-rc-inline] :is(button,select,a):hover{background:var(--color-neutral-background-hover,var(--rc-surface))}\n.rc-pagebar label{display:flex;align-items:center;gap:6px}\n.rc-back-top{position:fixed;right:16px;bottom:80px;z-index:20;border:1px solid var(--rc-line);border-radius:6px;padding:7px 10px;min-height:34px;cursor:pointer}\n.rc-back-top[hidden]{display:none}\n/* Right rail handle: mirrors Reddit's left navigation collapse control; the arrow points the way the rail will move. */\n[data-rc-fill]{grid-template-columns:minmax(0,1fr)!important;box-sizing:border-box!important;padding-inline-end:40px!important}\n.rc-rail-handle{position:fixed;z-index:20;display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--rc-text);background:var(--rc-bg);border:1px solid var(--color-neutral-border-weak,var(--rc-line));border-radius:8px;overflow:visible;cursor:pointer;touch-action:manipulation}\n.rc-rail-handle::before{content:\"\";position:absolute;inset:-6px}\n/* The rail edge line, like the line under Reddit's left navigation button: from the header down, broken where the handle sits. */\n.rc-rail-handle::after{content:\"\";position:absolute;z-index:-1;top:-17px;left:calc(50% - .5px);width:1px;height:100vh;pointer-events:none;background:linear-gradient(var(--color-neutral-border,var(--rc-line)) 0 16px,transparent 16px 48px,var(--color-neutral-border,var(--rc-line)) 48px)}\n.rc-rail-handle:hover{background:var(--rc-surface)}\n.rc-rail-handle:focus-visible{outline:2px solid var(--rc-blue);outline-offset:2px}\n.rc-rail-handle .rc-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;rotate:90deg}\n.rc-rail-handle[data-rc-open=\"1\"] .rc-icon{rotate:-90deg}\n.rc-popover{position:fixed;z-index:2147483646;inset:12px auto auto 12px;max-width:calc(100vw - 24px);width:350px;max-height:calc(100dvh - 24px);overflow:auto;padding:14px;border:1px solid var(--color-neutral-border-weak,var(--rc-line));border-radius:8px;box-shadow:0 4px 8px #0000001a,0 6px 12px #00000040}\n.rc-popover[data-rc-anchored]{position:absolute;inset:auto;translate:none;max-height:none}\n.rc-popover label{display:grid;gap:4px;margin-block:8px}\n.rc-popover h2{font-size:14px;font-weight:600;margin:0 0 8px;padding-inline-end:64px;min-height:24px}\n.rc-popover>h2+button{position:absolute;top:8px;right:8px;height:32px;min-height:32px!important;padding:0 10px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:12px;font-weight:600}\n.rc-popover>h2+button:hover{background:var(--color-neutral-background-hover,var(--rc-surface))}\n.rc-popover p{margin:8px 0;white-space:pre-wrap}\n.rc-media{position:fixed;inset:0;padding:12px;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#000c;color:#edf1f3}\n.rc-media-box{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:#181c1f;border-radius:8px;padding:12px}\n.rc-media-stage{overflow:auto;max-height:calc(100dvh - 140px);max-width:100%}\n.rc-media img{display:block;max-width:100%;max-height:calc(100dvh - 150px);object-fit:contain}\n.rc-media-toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}\n.rc-media button{background:#20272b;color:#edf1f3}\n.rc-error{color:#a51e22}\n@media(prefers-color-scheme:dark){.rc-error{color:#ffaaa6}}\n@media(max-width:600px){[data-rc-layout]{translate:0 0}.rc-pagebar{margin:4px 0}.rc-tools{gap:3px}}\n@media(pointer:coarse){[data-rc-owned] :is(button,input,select){min-height:36px}.rc-tools[data-rc-header-actions] .rc-action-items :is(button,a){min-height:44px}}\n/* Subtle motion: one short exponential ease-out per change, interruptible, and absent under reduced motion. */\n@media(prefers-reduced-motion:no-preference){\n.rc-rail-handle .rc-icon{transition:rotate .18s cubic-bezier(.16,1,.3,1)}\n.rc-tools[data-rc-header-actions] .rc-action-items{transition:opacity .14s cubic-bezier(.16,1,.3,1),translate .14s cubic-bezier(.16,1,.3,1)}\n@starting-style{.rc-tools[data-rc-header-actions] .rc-action-items:popover-open{opacity:0;translate:0 -4px}}\n[data-rc-compact-media-open]>[slot=\"post-media-container\"]{transition:opacity .18s cubic-bezier(.16,1,.3,1),translate .18s cubic-bezier(.16,1,.3,1)}\n@starting-style{[data-rc-compact-media-open]>[slot=\"post-media-container\"]{opacity:0;translate:0 -6px}}\n}\n@media(prefers-reduced-motion:reduce){[data-rc-owned],[data-rc-owned] *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}\n\n.rc-pagebar[data-rc-inline][data-rc-page-type=\"comments\"] select{field-sizing:content}\n\n[data-rc-new-body]{box-shadow:inset 2px 0 0 var(--rc-blue,#1768b5);padding-inline-start:8px}\n.rc-person{display:inline-block;flex:0 0 auto;margin-inline-start:6px;padding:0 6px;border-radius:4px;background:var(--color-neutral-background-hover,var(--rc-surface));color:var(--color-neutral-content-weak,inherit);font-size:12px;font-weight:400;line-height:18px;white-space:nowrap;max-width:24ch;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}\n.rc-float-nav{position:fixed;right:16px;bottom:122px;z-index:20;display:flex;flex-direction:column;gap:6px}\n.rc-float-nav[data-rc-lone]{bottom:80px}\n.rc-float-nav[hidden]{display:none}\n.rc-float-nav button{display:flex;align-items:center;justify-content:center;width:40px;height:34px;padding:0;border:1px solid var(--rc-line);border-radius:6px;background:var(--rc-bg);color:var(--rc-text);cursor:pointer}\n.rc-float-nav .rc-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.rc-float-nav [data-rc-icon=\"up\"] .rc-icon{rotate:180deg}\n.rc-media video{display:block;max-width:100%;max-height:calc(100dvh - 150px);background:#000}\n.rc-media iframe{display:block;border:0;width:min(960px,calc(100vw - 48px));aspect-ratio:16/9;max-height:calc(100dvh - 150px);background:#000}\n.rc-media button[hidden]{display:none}\n.rc-media button:disabled{opacity:.45}\n/* Reddit's hover cards (fixed, z-index 1) live inside the post; lift the post in use above Thread's layers in later posts (max 2) but under Reddit's fixed header (4). A hovered feed card wins over a focused one, and the post's own tools and compact preview drop under its card. */\nshreddit-post:has(faceplate-hovercard:is(:hover,:focus-within)){position:relative;z-index:3}\nhtml:has(shreddit-post faceplate-hovercard:hover) shreddit-post:has(faceplate-hovercard:focus-within):not(:has(faceplate-hovercard:hover)){z-index:auto}\nshreddit-post:has(faceplate-hovercard:is(:hover,:focus-within)) :is(.rc-tools,.rc-compact-preview){z-index:0}\n/* The rail's full-height edge line sits above Reddit's sticky sidebar and would cross its hover cards; hide just the line while a card is in use. The handle and nav buttons stay usable. */\nhtml:has(faceplate-hovercard:is(:hover,:focus-within)) .rc-rail-handle::after{visibility:hidden}\n"};
 // Original local reading model. Copyright expDARE.
 RC.Model=(()=>{
   const PREFIX='exp:v1:thread:';
@@ -6255,17 +6454,17 @@ RC.UI=class {
     ExtraPotionsCore.setMenuStatus('thread',()=>this.health());
     this.theme();
     const previous=ExtraPotionsCore.consumeVersionChange('thread',RC.VERSION,'exp:v3:thread:last-version');
-    if(previous&&this.r.settings.updateNotifications)this.notice.show({kind:'complete',kicker:'Update Complete',title:'Thread Updated',version:RC.VERSION,text:`Updated from v${previous} to v${RC.VERSION}.`,details:RC.NOTES,releaseUrl:this.releaseUrl(),showAction:false});
+    if(previous&&this.r.settings.updateNotifications)this.notice.show({kind:'complete',title:'Thread Updated',version:RC.VERSION,text:`Updated from v${previous} to v${RC.VERSION}.`,details:RC.NOTES,releaseUrl:this.releaseUrl(),showAction:false});
     this.checkUpdates();
   }
   releaseUrl(version=RC.VERSION){return 'https://github.com/ExtraPotions/Thread/releases/tag/v'+version;}
-  showReleaseNotes(){this.notice.show({kind:'current',kicker:'Current Version',title:'Thread Changelog',version:RC.VERSION,text:`What's new in v${RC.VERSION}.`,details:RC.NOTES,releaseUrl:this.releaseUrl(),showAction:false});}
+  showReleaseNotes(){this.notice.show({kind:'current',title:'Thread Changelog',version:RC.VERSION,text:`What's new in v${RC.VERSION}.`,details:RC.NOTES,releaseUrl:this.releaseUrl(),showAction:false});}
   async checkUpdates(force=false){
     const result=await this.updates.check(force);if(this.destroyed)return result;
     ExtraPotionsCore.setLauncherUpdate('thread',result.available);
     this.product.launcher.setAttribute('aria-label',result.available?`Open Thread · Update v${result.latest} Available`:'Open Thread');
     if(['failed','checking','disabled'].includes(result.state)){if(force)this.status(result.state==='failed'?'Update check failed. Try again later.':'An update check is already running.');return result;}
-    if(result.state!=='disabled'&&result.available&&!result.quiet&&(force||ExtraPotionsCore.claimNotice('thread','available:'+result.latest)))this.notice.show({kind:'available',kicker:'Update Available',title:'New Thread Version Available',version:result.latest,text:`v${result.latest} is ready to install.`,details:result.details,releaseUrl:this.releaseUrl(result.latest),actionUrl:result.installUrl,showAction:true});
+    if(result.state!=='disabled'&&result.available&&!result.quiet&&(force||ExtraPotionsCore.claimNotice('thread','available:'+result.latest)))this.notice.show({kind:'available',title:'New Thread Version Available',version:result.latest,text:`v${result.latest} is ready to install.`,details:result.details,releaseUrl:this.releaseUrl(result.latest),actionUrl:result.installUrl,showAction:true});
     else if(force){if(result.state==='failed')this.status('Update check failed. Try again later.');else if(result.state==='checking')this.status('An update check is already running.');else {this.status('Thread is up to date.');this.showReleaseNotes();}}
     return result;
   }

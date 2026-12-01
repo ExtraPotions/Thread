@@ -1,3 +1,10 @@
+## 0.7.1 — 2026-12-01
+
+- A comment author's card shows above the buttons of later comments.
+- Images linked from other sites load only when you open them, and without saying where you came from.
+- Remember Sort follows only this thread's or feed's own sort links.
+- Built on Core 3.19.1.
+
 ## 0.7.0 — 2026-12-01
 
 - Drag the menu's left edge to set its width; double-click the edge, or choose a Menu Size, to go back.

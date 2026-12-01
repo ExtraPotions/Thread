@@ -1,3 +1,8 @@
+## 0.6.10 — 2026-11-30
+
+- Licensed under the MIT License.
+- Built on Core 3.18.4.
+
 ## 0.6.9 — 2026-11-25
 
 - Subreddit and author hover cards stay above feed rows and the right sidebar's edge line.

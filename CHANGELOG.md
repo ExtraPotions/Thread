@@ -1,3 +1,9 @@
+## 0.7.2 — 2026-12-03
+
+- Hiding the right sidebar no longer flips its page attribute on every scan, keeping feeds and threads steadier.
+- Checking saved bookmarks and read posts uses cached lookups instead of rescanning the full list on each item.
+- Built on Core 3.19.2.
+
 ## 0.7.1 — 2026-12-01
 
 - A comment author's card shows above the buttons of later comments.

@@ -1,3 +1,8 @@
+## 0.7.3 — 2026-12-11
+
+- Maintenance release: no changes to features, settings or saved data.
+- Built on Core 3.19.2.
+
 ## 0.7.2 — 2026-12-03
 
 - Hiding the right sidebar no longer flips its page attribute on every scan, keeping feeds and threads steadier.

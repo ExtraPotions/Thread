@@ -1,3 +1,8 @@
+## 0.7.4 — 2026-12-11
+
+- Maintenance release: no changes to features, settings or saved data.
+- Built on Core 3.19.2.
+
 ## 0.7.3 — 2026-12-11
 
 - Maintenance release: no changes to features, settings or saved data.

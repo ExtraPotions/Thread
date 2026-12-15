@@ -1,3 +1,8 @@
+## 0.7.5 — 2026-12-14
+
+- Moderators: the Thread Actions icon no longer covers Reddit's moderator menu button under a comment.
+- Built on Core 3.19.2.
+
 ## 0.7.4 — 2026-12-11
 
 - Maintenance release: no changes to features, settings or saved data.

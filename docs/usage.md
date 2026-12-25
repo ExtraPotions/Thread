@@ -46,13 +46,13 @@ Use **Save to Collection** in **Thread Actions**. Open **Local Collections** in 
 
 ## Read tracking
 
-Set **Feed → Read Posts** to **Mark** to mark posts when opening them or using **Mark Read**, or **Mark and Hide** to also hide them. **Show Read Posts** and **Undo Read Change** stay in the feed bar. Read markers expire after 30 days.
+Set **Feed → Read Posts** to **Mark** to mark posts when opening them or using **Mark Read**, or **Mark and Hide** to also hide them. **Mark on Scroll** also marks posts you have had on the screen for a moment; with **Mark on Scroll and Hide** they stay where they are and are hidden the next time the page loads. **Show Read Posts** and **Undo Read Change** stay in the feed bar. Read markers expire after 30 days.
 
 ## Comment navigation
 
 Discussion controls sit in Reddit’s own comment row, after its sort menu: a Jump list, previous and next arrows, and a More menu. Each comment’s **Thread Actions** icon shares Reddit’s native footer. Open it for local tags, parent context, collapse and other comment actions.
 
-On discussion pages, use **Next Top-Level Thread**, **Next Sibling Comment** or **Collapse / expand loaded replies** while keeping the parent available. **Search Loaded Comments** outlines matching comments and offers Previous/Next; hidden, collapsed, gated and unloaded content is excluded.
+On discussion pages, use **Next Top-Level Thread**, **Next Sibling Comment** or **Collapse / expand loaded replies** while keeping the parent available. **Search Loaded Comments** outlines matching comments and offers Previous/Next; hidden, collapsed, gated and unloaded content is excluded. Search and jumps cover the first 2,000 loaded comments.
 
 ## Returning to a feed
 

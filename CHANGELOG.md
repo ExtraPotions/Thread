@@ -1,3 +1,10 @@
+## 0.7.6 — 2026-12-25
+
+- Mark on Scroll and Hide leaves the posts on your screen where they are and hides them the next time the page loads. Regex rules no longer fail on a busy device.
+- On long threads, comment search, the jumps and Resume reach every loaded comment. Their panels stay on the screen while you scroll, and More Comment Tools no longer closes by itself.
+- New Since Last Visit survives a change of sorting, and a remembered sort no longer comes from links to other communities.
+- Built on Core 3.19.2.
+
 ## 0.7.5 — 2026-12-14
 
 - Moderators: the Thread Actions icon no longer covers Reddit's moderator menu button under a comment.

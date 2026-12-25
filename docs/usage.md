@@ -11,9 +11,10 @@
 ## Features and controls
 
 - **Choose your layout:** keep Reddit's Native view or use Cards, Compact Cards or Grid in **Feed → Content View**. On feeds, Thread's feed buttons sit in Reddit's own sort row, so posts start where they normally do; other pages keep a separate strip. Cards keep Reddit's whole-image media frames, Grid packs cards of different heights into up to four readable columns without empty gaps, and switching views fades in briefly unless your device asks for reduced motion. Saved List preferences use Compact Cards. Cards and Grid set Reddit's own View menu to Card and Compact Cards sets it to Compact, so posts arrive with the right media; the feed reloads once when that changes. Choosing Compact or Card in Reddit's View menu switches Thread to match.
+- **Keep a view for each community:** turn on **Feed → Remember Community View**, then choose a view while you are in a community. It comes back there, and every other feed keeps your usual view. Reddit has one layout for your whole account, so a feed reloads once when it needs the other one, and Native feeds get back the layout you had. Views are remembered on each device.
 - **Read media comfortably:** use thumbnail previews in Compact Cards and open full media when you want it. Opened images and embedded players fit the post width while keeping the original player controls.
-- **Filter your feed:** hide, dim or blur matching posts and comments with reversible local rules, or a whole community with **Filter r/…** in a post's actions menu. Manage community filters in **Feed → Community Filters**.
-- **Skip the blur:** turn on **Feed → Unblur Spoilers** or **Unblur Mature Media**. Mature media unblurs only where Reddit already shows it to your signed-in account.
+- **Filter your feed:** hide, dim or blur matching posts and comments with reversible local rules, a whole community with **Filter r/…** in a post's actions menu, or one flair in that community with **Filter Flair**. Manage community filters in **Feed → Community Filters** and flair filters in **Filters**.
+- **Skip the blur:** turn on **Feed → Unblur Spoilers** or **Unblur Mature Media**. Mature media unblurs only where Reddit already shows it to your signed-in account. Once a spoiler is revealed, by you or by Thread, it has its thumbnail and **View Media** like any other post.
 - **Make room for posts:** collapse Reddit's right sidebar with the handle at its edge, like the left navigation rail. The feed widens into the free space, and your choice is remembered.
 - **Keep private notes:** add local author tags, notes and nicknames. Personal records stay paused when your account cannot be identified reliably.
 - **Navigate discussions:** jump between loaded comments, return to a reading position and track unread comments when local read tracking is enabled.
@@ -36,21 +37,21 @@ In Compact Cards on tablet-width feeds, the vote, comment and share row sits bes
 
 ## Media
 
-Native galleries retain Reddit's slide sizing and navigation. **View Media** shows one image per gallery slide in order, without feed thumbnails or decorative background copies.
+Native galleries retain Reddit's slide sizing and navigation. **View Media** shows one image per gallery slide in order, without feed thumbnails or decorative background copies. Swipe left or right to turn the pages; zoomed in, your finger moves the picture instead.
 
 Previews recover when Reddit refreshes a post or loads its media later. Hide, blur and collapse also apply to media previews. **Close Media** pauses native audio/video; embedded providers keep their own playback controls.
 
 ## Local collections
 
-Use **Save to Collection** in **Thread Actions**. Open **Local Collections** in the feed bar or **Read → Local Collections** to manage up to 500 bookmarks. Settings export/import includes this library; private notes stay in your local userscript storage until you export them.
+Use **Save to Collection** in **Thread Actions**. The collection field suggests the names you already use, and a comment is titled with its first words. Open **Local Collections** in the feed bar or **Read → Local Collections** to manage up to 500 bookmarks. Settings export/import includes this library; private notes stay in your local userscript storage until you export them.
 
 ## Read tracking
 
-Set **Feed → Read Posts** to **Mark** to mark posts when opening them or using **Mark Read**, or **Mark and Hide** to also hide them. **Mark on Scroll** also marks posts you have had on the screen for a moment; with **Mark on Scroll and Hide** they stay where they are and are hidden the next time the page loads. **Show Read Posts** and **Undo Read Change** stay in the feed bar. Read markers expire after 30 days.
+Set **Feed → Read Posts** to **Mark** to mark posts when opening them or using **Mark Read**, or **Mark and Hide** to also hide them. **Mark Above Read** in a post's **Thread Actions** marks every loaded post above it at once. **Mark on Scroll** also marks posts you have had on the screen for a moment; with **Mark on Scroll and Hide** they stay where they are and are hidden the next time the page loads. **Show Read Posts** and **Undo Read Change** stay in the feed bar. Read markers expire after 30 days.
 
 ## Comment navigation
 
-Discussion controls sit in Reddit’s own comment row, after its sort menu: a Jump list, previous and next arrows, and a More menu. Each comment’s **Thread Actions** icon shares Reddit’s native footer. Open it for local tags, parent context, collapse and other comment actions.
+Discussion controls sit in Reddit’s own comment row, after its sort menu: a Jump list, previous and next arrows, and a More menu. Choose **Top-Level Comments** in the Jump list to go from one top-level comment to the next, or back, also from inside a reply chain. Each comment’s **Thread Actions** icon shares Reddit’s native footer. Open it for local tags, parent context, collapse and other comment actions.
 
 On discussion pages, use **Next Top-Level Thread**, **Next Sibling Comment** or **Collapse / expand loaded replies** while keeping the parent available. **Search Loaded Comments** outlines matching comments and offers Previous/Next; hidden, collapsed, gated and unloaded content is excluded. Search and jumps cover the first 2,000 loaded comments.
 

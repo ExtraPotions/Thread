@@ -8,7 +8,7 @@ After installing, refresh modern Reddit and open Thread from its tab on the righ
 
 ## Features
 
-- Choose Native, Cards, Compact Cards or Grid layouts.
+- Choose Native, Cards, Compact Cards or Grid layouts, for every feed or for one community.
 - Hide, dim or blur posts and comments with reversible local filters.
 - Navigate loaded discussions and optionally mark or hide read posts.
 - Keep local collections, author tags, notes and nicknames.

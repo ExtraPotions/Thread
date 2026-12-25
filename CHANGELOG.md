@@ -1,3 +1,10 @@
+## 0.8.0 — 2026-12-25
+
+- Remember Community View keeps a view for each community, while your other feeds stay as they are.
+- Swipe through galleries in the media viewer. Spoilers get View Media and thumbnails once they are revealed.
+- Filter a flair from a post’s menu, mark every post above one as read, and jump between top-level comments. Saving suggests the collections you already have.
+- Built on Core 3.19.2.
+
 ## 0.7.6 — 2026-12-25
 
 - Mark on Scroll and Hide leaves the posts on your screen where they are and hides them the next time the page loads. Regex rules no longer fail on a busy device.

@@ -1,3 +1,8 @@
+## 0.8.2 — 2026-12-28
+
+- Reddit’s chat window is no longer covered by the Top button, the comment arrows or the right sidebar’s handle and line.
+- Built on Core 3.19.3.
+
 ## 0.8.1 — 2026-12-28
 
 - A new icon: an orange double helix with glowing rungs, on the launcher, in the menu and in your script manager.

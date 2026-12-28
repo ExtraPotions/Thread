@@ -1,3 +1,8 @@
+## 0.8.1 — 2026-12-28
+
+- A new icon: an orange double helix with glowing rungs, on the launcher, in the menu and in your script manager.
+- Built on Core 3.19.3.
+
 ## 0.8.0 — 2026-12-25
 
 - Remember Community View keeps a view for each community, while your other feeds stay as they are.

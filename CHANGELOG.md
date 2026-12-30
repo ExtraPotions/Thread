@@ -1,3 +1,10 @@
+## 0.8.3 — 2026-12-30
+
+- Reset All Settings clears the records of every Reddit account you used here, and none comes back: a Reddit tab from before saves none until you reload it. Before, only the current account was cleared.
+- Report a Problem tells GitHub only the product and its version. A short report goes to your clipboard, for you to read and paste.
+- The update check is anonymous: your GitHub cookies stay out of it. A new page, Your Data, says what Thread keeps and what leaves your device.
+- Built on Core 3.19.4.
+
 ## 0.8.2 — 2026-12-28
 
 - Reddit’s chat window is no longer covered by the Top button, the comment arrows or the right sidebar’s handle and line.

@@ -1,3 +1,10 @@
+## 5.0.0 — 2026-12-30
+
+- A new look: one menu, cut from the metal of Thread's icon, that unfolds from its tab. News appears in it too.
+- Sync keeps read posts, filters, tags, notes and collections the same on all your devices, for each Reddit account, through a small service of your own or a file. Off until you set it up under System.
+- Reduce Motion also stills what Thread moves on Reddit's pages.
+- Gone: settings pasted as text. Settings, notes and collections still go out and come in as a file.
+
 ## 0.8.3 — 2026-12-30
 
 - Reset All Settings clears the records of every Reddit account you used here, and none comes back: a Reddit tab from before saves none until you reload it. Before, only the current account was cleared.

@@ -12,14 +12,15 @@ After installing, refresh modern Reddit and open Thread from its tab on the righ
 - Hide, dim or blur posts and comments with reversible local filters.
 - Navigate loaded discussions and optionally mark or hide read posts.
 - Keep local collections, author tags, notes and nicknames.
+- Keep read posts, filters, tags and collections the same on several devices, through [a small service of your own](https://github.com/ExtraPotions/exp-core/tree/main/sync#readme). Off until you set it up.
 
-Thread uses native page data. Personal records stay in local userscript storage until you export them, and pause when your account cannot be identified reliably. Local collections are separate from Reddit Saved.
+Thread uses native page data. Personal records stay on your device until you export them or set up Sync, and pause when your account cannot be identified reliably. Local collections are separate from Reddit Saved.
 
 ## Screenshots
 
-| Light | Dark | Changelog |
+| Light | Dark | After an update |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/menu-light.png" width="324" alt="Thread Light menu with expandable groups closed"> | <img src="docs/screenshots/menu-dark.png" width="324" alt="Thread Dark menu with expandable groups closed"> | <img src="docs/screenshots/changelog.png" width="324" alt="Thread changelog notice with the current version and release notes"> |
+| <img src="docs/screenshots/menu-light.png" width="304" alt="Thread's menu in Light"> | <img src="docs/screenshots/menu-dark.png" width="304" alt="Thread's menu in Dark"> | <img src="docs/screenshots/changelog.png" width="304" alt="Thread's message after an update, with the notes of the version"> |
 
 ---
 
@@ -28,4 +29,3 @@ Thread uses native page data. Personal records stay in local userscript storage 
 Donations are optional. All features remain available without donating.
 
 Thread is independent and is not affiliated with or endorsed by Reddit.
-Menus are charcoal with orange highlights in Light, Dark or System mode. Site themes use the same charcoal and orange in the same three modes.

@@ -6,12 +6,12 @@
 
 1. Install a userscript manager such as [Violentmonkey](https://violentmonkey.github.io/get-it/) or [Tampermonkey](https://www.tampermonkey.net/).
 2. [Install Thread for Reddit](https://github.com/ExtraPotions/Thread/releases/latest/download/thread.user.js) and confirm in your userscript manager.
-3. Refresh modern Reddit and open Thread from its tab on the right edge of the window, next to the tabs of any other ExtraPotions products.
+3. Refresh modern Reddit and open Thread from its tab on the right edge of the window.
 
 ## Features and controls
 
 - **Choose your layout:** keep Reddit's Native view or use Cards, Compact Cards or Grid in **Feed → Content View**. On feeds, Thread's feed buttons sit in Reddit's own sort row, so posts start where they normally do; other pages keep a separate strip. Cards keep Reddit's whole-image media frames, Grid packs cards of different heights into up to four readable columns without empty gaps, and switching views fades in briefly unless your device asks for reduced motion. Saved List preferences use Compact Cards. Cards and Grid set Reddit's own View menu to Card and Compact Cards sets it to Compact, so posts arrive with the right media; the feed reloads once when that changes. Choosing Compact or Card in Reddit's View menu switches Thread to match.
-- **Keep a view for each community:** turn on **Feed → Remember Community View**, then choose a view while you are in a community. It comes back there, and every other feed keeps your usual view. Reddit has one layout for your whole account, so a feed reloads once when it needs the other one, and Native feeds get back the layout you had. Views are remembered on each device.
+- **Keep a view for each community:** turn on **Feed → Remember View**, then choose a view while you are in a community. It comes back there, and every other feed keeps your usual view. Reddit has one layout for your whole account, so a feed reloads once when it needs the other one, and Native feeds get back the layout you had. Views are remembered on each device.
 - **Read media comfortably:** use thumbnail previews in Compact Cards and open full media when you want it. Opened images and embedded players fit the post width while keeping the original player controls.
 - **Filter your feed:** hide, dim or blur matching posts and comments with reversible local rules, a whole community with **Filter r/…** in a post's actions menu, or one flair in that community with **Filter Flair**. Manage community filters in **Feed → Community Filters** and flair filters in **Filters**.
 - **Skip the blur:** turn on **Feed → Unblur Spoilers** or **Unblur Mature Media**. Mature media unblurs only where Reddit already shows it to your signed-in account. Once a spoiler is revealed, by you or by Thread, it has its thumbnail and **View Media** like any other post.
@@ -43,7 +43,7 @@ Previews recover when Reddit refreshes a post or loads its media later. Hide, bl
 
 ## Local collections
 
-Use **Save to Collection** in **Thread Actions**. The collection field suggests the names you already use, and a comment is titled with its first words. Open **Local Collections** in the feed bar or **Read → Local Collections** to manage up to 500 bookmarks. Settings export/import includes this library; private notes stay in your local userscript storage until you export them.
+Use **Save to Collection** in **Thread Actions**. The collection field suggests the names you already use, and a comment is titled with its first words. Open **Local Collections** in the feed bar or **Read → Collections** to manage up to 500 bookmarks. Settings export/import includes this library; private notes stay in your userscript storage until you export them or set up Sync.
 
 ## Read tracking
 
@@ -61,14 +61,12 @@ With a recognized account, Thread can return you to a loaded post and its screen
 
 Account switching is unavailable. Thread uses native page data and keeps personal records local.
 
-## Shared menu
+## The menu
 
-Each section is a drawer: opening one closes the others, and the menu reopens on the one you used last. Open **System** for status, diagnostics, troubleshooting and Reset. Menu sizing is in **Look**. With multiple ExtraPotions products on the same page, their tabs stack on the right edge of the window. Donations are available from the header heart.
+Each section is a drawer: opening one closes the others, and the menu reopens on the one you used last. **Look** holds the themes and the menu's size; you can also pull the menu wider at its left edge and move its tab up or down. **System** holds the status, update notifications, your settings as a file, diagnostics and Reset.
 
-## Support and verification
+**System → Sync** keeps read posts, filters, People and collections the same on your devices, for each Reddit account, through [a small service on a computer of your own](https://github.com/ExtraPotions/exp-core/tree/main/sync#readme). It is off until you enter that service's address. Without one, **Sync File** does the same by hand: **Export** on one device, **Merge** on the other. Settings stay on each device.
+
+## Help
 
 [Report a problem](https://github.com/ExtraPotions/Thread/issues).
-
-## Look
-
-The menu is charcoal with orange highlights, in Light, Dark and System. System follows your device and updates when its appearance changes. Site theme uses the same charcoal with orange highlights and the same three choices and is independent of the menu. Legacy palette settings migrate to System. Gem themes, palette choices and custom menu opacity are no longer available.
